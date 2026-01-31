@@ -23,6 +23,7 @@ export const exportToPDF = (elementId: string, filename: string) => {
     box-sizing: border-box;
     position: relative;
     overflow: visible;
+    line-height: 1.5;
   `;
 
   // Create a deep clone of the element
@@ -39,7 +40,24 @@ export const exportToPDF = (elementId: string, filename: string) => {
     padding: 0;
     background-color: transparent;
     box-sizing: border-box;
+    line-height: 1.5;
   `;
+
+  // List of Tailwind classes that can cause rendering issues
+  const problematicClasses = [
+    'bg-teal-50', 'bg-gray-50', 'bg-white', 'bg-blue-50', 'bg-red-50', 'bg-green-50', 'bg-purple-50',
+    'shadow-sm', 'shadow-lg', 'shadow', 'shadow-md',
+    'border', 'border-teal-100', 'border-gray-200', 'border-gray-300',
+    'overflow-y-auto', 'overflow-x-auto', 'overflow-hidden', 'overflow-auto',
+    'prose', 'max-w-none', 'min-h-[600px]',
+    'flex', 'flex-wrap', 'flex-1', 'flex-shrink-0',
+    'inline-flex', 'justify-center', 'justify-between', 'items-center', 'items-start', 'items-baseline',
+    'gap-2', 'gap-3', 'gap-4', 'gap-6',
+    'rounded-xl', 'rounded-lg', 'rounded-md', 'rounded', 'rounded-full',
+    'animate-fade-in', 'animate-spin',
+    'transition', 'transition-all', 'transition-colors',
+    'hover:bg-gray-50', 'hover:bg-gray-100', 'hover:bg-red-100', 'hover:bg-blue-100'
+  ];
 
   // Recursively clean all nodes for PDF rendering
   const cleanNode = (node: Element) => {
@@ -50,14 +68,21 @@ export const exportToPDF = (elementId: string, filename: string) => {
       node.style.height = 'auto';
       node.style.boxSizing = 'border-box';
 
-      // Ensure text is visible and wraps
+      // Ensure text is visible and wraps properly
       node.style.wordWrap = 'break-word';
       node.style.overflowWrap = 'break-word';
       node.style.whiteSpace = 'normal';
       node.style.color = '#000000';
+      node.style.lineHeight = '1.5';
 
-      // Remove classes that cause issues
-      node.classList.remove('bg-teal-50', 'bg-gray-50', 'shadow-sm', 'shadow-lg', 'shadow', 'border', 'overflow-y-auto', 'overflow-x-auto', 'overflow-hidden');
+      // Ensure text visibility
+      node.style.opacity = '1';
+      node.style.visibility = 'visible';
+
+      // Remove all problematic classes
+      problematicClasses.forEach(cls => {
+        node.classList.remove(cls);
+      });
 
       // Handle grid layouts - keep as block with proper spacing
       const computed = window.getComputedStyle(node);
@@ -70,7 +95,7 @@ export const exportToPDF = (elementId: string, filename: string) => {
         node.style.width = '100%';
 
         // Style grid children to display inline or stacked
-        Array.from(node.children).forEach((child, index) => {
+        Array.from(node.children).forEach((child) => {
           if (child instanceof HTMLElement) {
             if (colCount === 2) {
               // For 2-column grids, show items inline
@@ -95,6 +120,20 @@ export const exportToPDF = (elementId: string, filename: string) => {
         });
       }
 
+      // Handle flex layouts - convert to block
+      if (computed.display === 'flex' || computed.display === 'inline-flex') {
+        node.style.display = 'block';
+
+        // Style flex children
+        Array.from(node.children).forEach((child) => {
+          if (child instanceof HTMLElement) {
+            child.style.display = 'block';
+            child.style.width = '100%';
+            child.style.marginBottom = '4px';
+          }
+        });
+      }
+
       // Handle col-span-2 class
       if (node.classList.contains('col-span-2')) {
         node.style.display = 'block';
@@ -106,6 +145,7 @@ export const exportToPDF = (elementId: string, filename: string) => {
         node.style.width = '100%';
         node.style.tableLayout = 'fixed';
         node.style.borderCollapse = 'collapse';
+        node.style.border = '1px solid #cccccc';
       }
 
       // Ensure table cells wrap text properly
@@ -114,12 +154,36 @@ export const exportToPDF = (elementId: string, filename: string) => {
         node.style.whiteSpace = 'normal';
         node.style.padding = '8px';
         node.style.verticalAlign = 'top';
+        node.style.border = '1px solid #cccccc';
       }
 
       // Ensure headings are visible
       if (['H1', 'H2', 'H3', 'H4'].includes(node.tagName)) {
         node.style.color = '#0f766e';
         node.style.marginTop = '16px';
+        node.style.marginBottom = '8px';
+        node.style.lineHeight = '1.3';
+      }
+
+      // Ensure paragraphs are visible
+      if (node.tagName === 'P') {
+        node.style.marginBottom = '8px';
+        node.style.lineHeight = '1.5';
+      }
+
+      // Ensure spans and inline elements are visible
+      if (node.tagName === 'SPAN' || node.tagName === 'STRONG' || node.tagName === 'B') {
+        node.style.display = 'inline';
+      }
+
+      // Ensure list items display properly
+      if (node.tagName === 'LI') {
+        node.style.marginBottom = '4px';
+        node.style.listStylePosition = 'inside';
+      }
+
+      if (node.tagName === 'UL' || node.tagName === 'OL') {
+        node.style.paddingLeft = '20px';
         node.style.marginBottom = '8px';
       }
 
@@ -136,50 +200,55 @@ export const exportToPDF = (elementId: string, filename: string) => {
   cleanNode(clone);
   wrapper.appendChild(clone);
 
-  // Create container off-screen
+  // Create container positioned off-screen but still rendered
+  // Using left: -9999px instead of visibility: hidden to ensure html2canvas can capture
   const container = document.createElement('div');
   container.style.cssText = `
-    position: fixed;
+    position: absolute;
     top: 0;
-    left: 0;
+    left: -9999px;
     width: 650px;
-    visibility: hidden;
     z-index: -9999;
     background-color: #ffffff;
+    opacity: 1;
   `;
   container.appendChild(wrapper);
   document.body.appendChild(container);
 
   // Wait for styles to apply
   requestAnimationFrame(() => {
-    const opt = {
-      margin: [10, 10, 10, 10],
-      filename: `${filename.replace(/\s+/g, '_')}.pdf`,
-      image: { type: 'jpeg', quality: 0.95 },
-      html2canvas: {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        width: 650,
-        windowWidth: 650,
-        x: 0,
-        y: 0,
-        scrollX: 0,
-        scrollY: 0,
-        backgroundColor: '#ffffff'
-      },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-    };
+    setTimeout(() => {
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: `${filename.replace(/\s+/g, '_')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          logging: false,
+          width: 650,
+          windowWidth: 650,
+          x: 0,
+          y: 0,
+          scrollX: 0,
+          scrollY: 0,
+          backgroundColor: '#ffffff',
+          allowTaint: true,
+          removeContainer: false
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+      };
 
-    html2pdf().set(opt).from(wrapper).save().then(() => {
-      document.body.removeChild(container);
-    }).catch((err: any) => {
-      console.error("PDF Export failed:", err);
-      if (document.body.contains(container)) {
+      html2pdf().set(opt).from(wrapper).save().then(() => {
         document.body.removeChild(container);
-      }
-    });
+      }).catch((err: any) => {
+        console.error("PDF Export failed:", err);
+        if (document.body.contains(container)) {
+          document.body.removeChild(container);
+        }
+      });
+    }, 100); // Small delay to ensure all styles are applied
   });
 };
 
@@ -253,11 +322,11 @@ export const exportToWord = async (title: string, content: string, elementId?: s
     })
   ];
 
-  // If elementId is provided, extract content with SVG handling
+  // If elementId is provided, extract content with improved node processing
   if (elementId) {
     const element = document.getElementById(elementId);
     if (element) {
-      // Find all SVG elements and convert them to images
+      // Find all SVG elements and convert them to images first
       const svgElements = element.querySelectorAll('svg');
       const svgImages: Map<SVGElement, string> = new Map();
 
@@ -268,61 +337,242 @@ export const exportToWord = async (title: string, content: string, elementId?: s
         }
       }
 
-      // Process the element, handling text and images
-      const processNode = async (node: Node) => {
+      // Helper function to extract all text from an element (including nested elements)
+      const extractAllText = (node: Node): string => {
+        let text = '';
         if (node.nodeType === Node.TEXT_NODE) {
-          const text = node.textContent?.trim();
-          if (text) {
-            // Check parent for styling hints
-            const parent = node.parentElement;
-            const isHeading = parent?.tagName?.match(/^H[1-6]$/);
-            const isBold = parent?.tagName === 'STRONG' || parent?.tagName === 'B';
+          text += node.textContent || '';
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          const el = node as Element;
+          // Skip script, style, and SVG elements
+          if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'svg' || el.tagName === 'SVG') {
+            return '';
+          }
+          // Recursively get text from children
+          for (const child of el.childNodes) {
+            text += extractAllText(child);
+          }
+        }
+        return text;
+      };
 
+      // Helper function to check if element is a block-level element
+      const isBlockElement = (tagName: string): boolean => {
+        const blockElements = ['DIV', 'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'TABLE', 'TR', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER', 'NAV', 'ASIDE', 'MAIN', 'BLOCKQUOTE', 'PRE', 'HR', 'UL', 'OL', 'DL', 'DD', 'DT', 'FIGCAPTION', 'FIGURE', 'ADDRESS'];
+        return blockElements.includes(tagName.toUpperCase());
+      };
+
+      // Helper function to check if element is inline
+      const isInlineElement = (tagName: string): boolean => {
+        const inlineElements = ['SPAN', 'STRONG', 'B', 'I', 'EM', 'A', 'SMALL', 'MARK', 'CODE', 'SUB', 'SUP', 'LABEL'];
+        return inlineElements.includes(tagName.toUpperCase());
+      };
+
+      // Process the DOM tree and create Word paragraphs
+      const processElement = async (node: Node): Promise<void> => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          // Skip whitespace-only text nodes
+          const text = node.textContent?.trim();
+          if (!text) return;
+          return;
+        }
+
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+        const el = node as Element;
+        const tagName = el.tagName.toUpperCase();
+
+        // Skip script, style elements
+        if (tagName === 'SCRIPT' || tagName === 'STYLE') return;
+
+        // Handle SVG elements - add as image
+        if (tagName === 'SVG') {
+          const pngData = svgImages.get(el as SVGElement);
+          if (pngData) {
+            try {
+              paragraphs.push(new docx.Paragraph({
+                children: [
+                  new docx.ImageRun({
+                    data: Uint8Array.from(atob(pngData), c => c.charCodeAt(0)),
+                    transformation: { width: 400, height: 300 },
+                    type: 'png'
+                  })
+                ],
+                spacing: { before: 200, after: 200 }
+              }));
+            } catch (e) {
+              console.error('Failed to add image to Word:', e);
+            }
+          }
+          return; // Don't process SVG children
+        }
+
+        // Handle headings
+        if (tagName.match(/^H[1-6]$/)) {
+          const text = extractAllText(el).trim();
+          if (text) {
+            const headingLevel = parseInt(tagName[1]);
+            const fontSize = 32 - (headingLevel - 1) * 2; // H1=32, H2=30, H3=28, etc.
             paragraphs.push(new docx.Paragraph({
               children: [new docx.TextRun({
                 text,
-                bold: !!isHeading || !!isBold,
-                size: isHeading ? 28 : 22
+                bold: true,
+                size: fontSize,
+                color: "0f766e"
               })],
-              spacing: { after: 100 }
+              spacing: { before: 200, after: 100 }
             }));
           }
-        } else if (node.nodeType === Node.ELEMENT_NODE) {
-          const el = node as Element;
+          return;
+        }
 
-          // Handle SVG elements - add as image
-          if (el.tagName === 'svg' || el.tagName === 'SVG') {
-            const pngData = svgImages.get(el as SVGElement);
-            if (pngData) {
-              try {
-                paragraphs.push(new docx.Paragraph({
-                  children: [
-                    new docx.ImageRun({
-                      data: Uint8Array.from(atob(pngData), c => c.charCodeAt(0)),
-                      transformation: { width: 400, height: 300 },
-                      type: 'png'
-                    })
-                  ],
-                  spacing: { before: 200, after: 200 }
-                }));
-              } catch (e) {
-                console.error('Failed to add image to Word:', e);
+        // Handle paragraphs
+        if (tagName === 'P') {
+          const text = extractAllText(el).trim();
+          if (text) {
+            paragraphs.push(new docx.Paragraph({
+              children: [new docx.TextRun({
+                text,
+                size: 22
+              })],
+              spacing: { after: 150 }
+            }));
+          }
+          return;
+        }
+
+        // Handle list items
+        if (tagName === 'LI') {
+          const text = extractAllText(el).trim();
+          if (text) {
+            paragraphs.push(new docx.Paragraph({
+              children: [new docx.TextRun({
+                text: `• ${text}`,
+                size: 22
+              })],
+              spacing: { after: 80 }
+            }));
+          }
+          return;
+        }
+
+        // Handle table cells
+        if (tagName === 'TD' || tagName === 'TH') {
+          const text = extractAllText(el).trim();
+          if (text) {
+            const isBold = tagName === 'TH';
+            paragraphs.push(new docx.Paragraph({
+              children: [new docx.TextRun({
+                text,
+                bold: isBold,
+                size: 20
+              })],
+              spacing: { after: 50 }
+            }));
+          }
+          return;
+        }
+
+        // Handle STRONG/B elements that are direct children
+        if (tagName === 'STRONG' || tagName === 'B') {
+          const text = extractAllText(el).trim();
+          if (text) {
+            paragraphs.push(new docx.Paragraph({
+              children: [new docx.TextRun({
+                text,
+                bold: true,
+                size: 22
+              })],
+              spacing: { after: 80 }
+            }));
+          }
+          return;
+        }
+
+        // Handle DIV and other block elements - process children
+        if (isBlockElement(tagName)) {
+          // Check if this div has direct text content (not just in child elements)
+          let hasDirectText = false;
+          let directText = '';
+
+          for (const child of el.childNodes) {
+            if (child.nodeType === Node.TEXT_NODE) {
+              const text = child.textContent?.trim();
+              if (text) {
+                hasDirectText = true;
+                directText += text + ' ';
               }
             }
-            return; // Don't process SVG children
           }
 
-          // Skip script and style elements
-          if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+          // If the div has direct text and no block-level children, extract all text
+          if (hasDirectText) {
+            const allText = extractAllText(el).trim();
+            if (allText) {
+              paragraphs.push(new docx.Paragraph({
+                children: [new docx.TextRun({
+                  text: allText,
+                  size: 22
+                })],
+                spacing: { after: 100 }
+              }));
+            }
+            return;
+          }
 
-          // Recursively process children
+          // Otherwise, check if all children are inline elements
+          let allChildrenInline = true;
+          for (const child of el.children) {
+            if (!isInlineElement(child.tagName)) {
+              allChildrenInline = false;
+              break;
+            }
+          }
+
+          if (allChildrenInline && el.children.length > 0) {
+            const allText = extractAllText(el).trim();
+            if (allText) {
+              paragraphs.push(new docx.Paragraph({
+                children: [new docx.TextRun({
+                  text: allText,
+                  size: 22
+                })],
+                spacing: { after: 100 }
+              }));
+            }
+            return;
+          }
+
+          // Process block-level children recursively
           for (const child of el.childNodes) {
-            await processNode(child);
+            await processElement(child);
           }
+          return;
+        }
+
+        // Handle inline elements by extracting their text
+        if (isInlineElement(tagName)) {
+          const text = extractAllText(el).trim();
+          if (text) {
+            paragraphs.push(new docx.Paragraph({
+              children: [new docx.TextRun({
+                text,
+                size: 22
+              })],
+              spacing: { after: 80 }
+            }));
+          }
+          return;
+        }
+
+        // Default: process children for unknown elements
+        for (const child of el.childNodes) {
+          await processElement(child);
         }
       };
 
-      await processNode(element);
+      // Start processing from the root element
+      await processElement(element);
     }
   } else {
     // Fallback: process raw text content
@@ -333,17 +583,17 @@ export const exportToWord = async (title: string, content: string, elementId?: s
       if (line.trim()) {
         if (line.includes('Subject:') || line.includes('Grade:') || line.includes('Duration:')) {
           paragraphs.push(new docx.Paragraph({
-            children: [new docx.TextRun({ text: line, bold: true })],
+            children: [new docx.TextRun({ text: line, bold: true, size: 22 })],
             spacing: { after: 150 }
           }));
         } else if (line.trim().match(/^\d+\./)) {
           paragraphs.push(new docx.Paragraph({
-            children: [new docx.TextRun({ text: line, bold: true })],
+            children: [new docx.TextRun({ text: line, bold: true, size: 22 })],
             spacing: { before: 200, after: 100 }
           }));
         } else {
           paragraphs.push(new docx.Paragraph({
-            children: [new docx.TextRun(line)],
+            children: [new docx.TextRun({ text: line, size: 22 })],
             spacing: { after: 150 }
           }));
         }

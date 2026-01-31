@@ -4,7 +4,7 @@ import { GenerationConfig, WorksheetData } from '../types';
 import { SUBJECTS, GRADES, LANGUAGES } from '../constants';
 import { Icons } from '../components/Icon';
 import { generateWorksheetContent } from '../services/geminiService';
-import { exportToPDF, exportToHTML } from '../utils/exportUtils';
+import { exportToPDF, exportToHTML, exportToWord } from '../utils/exportUtils';
 import FileUpload from '../components/FileUpload';
 
 const WorksheetView: React.FC = () => {
@@ -213,6 +213,9 @@ const WorksheetView: React.FC = () => {
                                 </button>
                                 <button onClick={() => exportToPDF('worksheet-preview', result.title)} className="text-xs bg-red-50 text-red-600 px-3 py-1 rounded border border-red-200 hover:bg-red-100 flex items-center gap-1">
                                     <Icons.Download /> PDF
+                                </button>
+                                <button onClick={() => exportToWord(result.title, document.getElementById('worksheet-preview')?.innerText || "", 'worksheet-preview')} className="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded border border-blue-200 hover:bg-blue-100 flex items-center gap-1">
+                                    <Icons.Download /> Word
                                 </button>
                                 <button onClick={() => exportToHTML(result.title, document.getElementById('worksheet-preview')?.innerHTML || "")} className="text-xs bg-gray-50 text-gray-600 px-3 py-1 rounded border border-gray-200 hover:bg-gray-100 flex items-center gap-1">
                                     <Icons.Download /> HTML
