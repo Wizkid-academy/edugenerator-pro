@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduGen Pro - Fixed Version</title>
+    <!-- PDF Generation Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        header p { font-size: 1.1em; opacity: 0.9; }
+
+        .main { display: flex; min-height: 600px; }
+        .sidebar {
+            width: 280px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-right: 1px solid #ddd;
+        }
+        .content { flex: 1; padding: 30px; background: #fafafa; overflow-y: auto; }
+
+        .nav-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: white;
+            text-align: left;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover { background: #e0e7ff; }
+        .nav-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 13px;
+            color: #555;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        input[type="file"] {
+            padding: 15px;
+            border: 2px dashed #ddd;
+            background: #f8f9fa;
+            cursor: pointer;
+        }
+        input[type="file"]:hover { border-color: #667eea; background: #f0f4ff; }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 100%;
+            margin-top: 15px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.4);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-download {
+            background: #6c757d;
+            width: auto;
+            margin-right: 10px;
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+
+        .tab { display: none; }
+        .tab.active { display: block; }
+
+        .output {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .content-display {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            margin: 15px 0;
+        }
+
+        .lang-tabs { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .lang-tab {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            background: #f8f9fa;
+            font-size: 13px;
+        }
+        .lang-tab:hover { background: #e9ecef; }
+        .lang-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .file-list {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 6px;
+        }
+        .file-item {
+            padding: 8px;
+            background: white;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 10000;
+            animation: slideIn 0.3s;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        .toast.success { background: #28a745; }
+        .toast.error { background: #dc3545; }
+        .toast.info { background: #17a2b8; }
+
+        .test-btns { display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+        .test-btn {
+            padding: 5px 12px;
+            font-size: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 EduGen Pro</h1>
+            <p>Generate lesson plans, worksheets, and teaching materials</p>
+        </header>
+
+        <div class="main">
+            <div class="sidebar">
+                <button class="nav-btn active" onclick="showTab('lesson-plan', this)">📝 Lesson Plan</button>
+                <button class="nav-btn" onclick="showTab('teaching', this)">🎓 Teaching Content</button>
+                <button class="nav-btn" onclick="showTab('worksheet', this)">📄 Worksheet</button>
+                <button class="nav-btn" onclick="showTab('exam', this)">📋 Exam Paper</button>
+
+                <hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">
+
+                <div class="form-group">
+                    <label>Curriculum</label>
+                    <select id="curriculum">
+                        <option value="cbse">CBSE (India)</option>
+                        <option value="icse">ICSE (India)</option>
+                        <option value="ib">IB (International)</option>
+                        <option value="cambridge">Cambridge</option>
+                        <option value="thai">Thai National</option>
+                        <option value="myanmar">Myanmar National</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Grade Level</label>
+                    <select id="grade">
+                        <option value="1">Grade 1</option>
+                        <option value="5">Grade 5</option>
+                        <option value="10">Grade 10</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Subject</label>
+                    <select id="subject">
+                        <option value="mathematics">Mathematics</option>
+                        <option value="science">Science</option>
+                        <option value="english">English</option>
+                        <option value="history">History</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Primary Language</label>
+                    <select id="language">
+                        <option value="english">English</option>
+                        <option value="thai">Thai</option>
+                        <option value="myanmar">Myanmar</option>
+                        <option value="spanish">Spanish</option>
+                        <option value="french">French</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="content">
+                <!-- LESSON PLAN TAB -->
+                <div class="tab active" id="lesson-plan">
+                    <h2 style="margin-bottom: 20px;">Create Lesson Plan</h2>
+
+                    <div class="form-group">
+                        <label>Lesson Title *</label>
+                        <input type="text" id="lp-title" placeholder="Enter lesson title">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Topic/Chapter</label>
+                        <input type="text" id="lp-topic" placeholder="Enter topic">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Duration (minutes)</label>
+                        <input type="number" id="lp-duration" value="45">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Reference Files</label>
+                        <input type="file" id="lp-files" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" onchange="showFiles(this, 'lp-filelist')">
+                        <div id="lp-filelist" class="file-list"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Lesson Plan Format</label>
+                        <select id="lp-format">
+                            <option value="standard">📝 Standard Format</option>
+                            <option value="detailed">📖 Detailed Format</option>
+                            <option value="brief">📋 Brief/Outline Format</option>
+                            <option value="interactive">🎓 Interactive Format</option>
+                            <option value="activity-based">🎯 Activity-Based Format</option>
+                            <option value="5e-model">🎓 5E Model (Engage, Explore, Explain, Elaborate, Evaluate)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Additional Instructions (Optional)</label>
+                        <textarea id="lp-instructions" rows="4" placeholder="Enter any specific requirements, focus areas, activities to include, or special instructions..."></textarea>
+                    </div>
+
+                    <div class="test-btns">
+                        <button class="test-btn" style="background:#28a745" onclick="fillTestData()">Quick Fill</button>
+                        <button class="test-btn" style="background:#17a2b8" onclick="testConsole()">Test Console</button>
+                    </div>
+
+                    <button class="btn" onclick="generateLessonPlan()">Generate Lesson Plan</button>
+
+                    <!-- OUTPUT SECTION -->
+                    <div class="output" id="lp-output" style="display: none;">
+                        <h3 style="margin-bottom: 15px;">✅ Generated Lesson Plan</h3>
+                        <div class="lang-tabs" id="lp-langtabs"></div>
+                        <div class="content-display" id="lp-content"></div>
+                        <div style="margin-top: 15px;">
+                            <h4 style="margin-bottom: 10px;">Download Options:</h4>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <button class="btn btn-download" onclick="downloadPDF('lesson-plan', 'lp-content')">📄 Download PDF</button>
+                                <button class="btn btn-download" onclick="downloadWord('lesson-plan', 'lp-content')">📝 Download Word</button>
+                                <button class="btn btn-download" onclick="downloadHTML('lesson-plan', 'lp-content')">🌐 Download HTML</button>
+                                <button class="btn btn-download" onclick="downloadText('lesson-plan', 'lp-content')">📥 Download Text</button>
+                                <button class="btn btn-download" onclick="copyContent('lp-content')">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TEACHING TAB -->
+                <div class="tab" id="teaching">
+                    <h2 style="margin-bottom: 20px;">Create Teaching Content</h2>
+
+                    <div class="form-group">
+                        <label>Content Title *</label>
+                        <input type="text" id="tc-title" placeholder="Enter title">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Topic/Theme</label>
+                        <input type="text" id="tc-topic" placeholder="Enter topic">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Reference Files</label>
+                        <input type="file" id="tc-files" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" onchange="showFiles(this, 'tc-filelist')">
+                        <div id="tc-filelist" class="file-list"></div>
+                    </div>
+
+                    <button class="btn" onclick="generateTeaching()">Generate Teaching Content</button>
+
+                    <div class="output" id="tc-output" style="display: none;">
+                        <h3>✅ Generated Teaching Content</h3>
+                        <div class="content-display" id="tc-content"></div>
+                        <div style="margin-top: 15px;">
+                            <h4 style="margin-bottom: 10px;">Download Options:</h4>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <button class="btn btn-download" onclick="downloadPDF('teaching', 'tc-content')">📄 Download PDF</button>
+                                <button class="btn btn-download" onclick="downloadWord('teaching', 'tc-content')">📝 Download Word</button>
+                                <button class="btn btn-download" onclick="downloadHTML('teaching', 'tc-content')">🌐 Download HTML</button>
+                                <button class="btn btn-download" onclick="downloadText('teaching', 'tc-content')">📥 Download Text</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WORKSHEET TAB -->
+                <div class="tab" id="worksheet">
+                    <h2 style="margin-bottom: 20px;">Create Worksheet</h2>
+
+                    <div class="form-group">
+                        <label>Worksheet Title *</label>
+                        <input type="text" id="ws-title" placeholder="Enter title">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Topic</label>
+                        <input type="text" id="ws-topic" placeholder="Enter topic">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Reference Files</label>
+                        <input type="file" id="ws-files" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" onchange="showFiles(this, 'ws-filelist')">
+                        <div id="ws-filelist" class="file-list"></div>
+                    </div>
+
+                    <button class="btn" onclick="generateWorksheet()">Generate Worksheet</button>
+
+                    <div class="output" id="ws-output" style="display: none;">
+                        <h3>✅ Generated Worksheet</h3>
+                        <div class="content-display" id="ws-content"></div>
+                        <div style="margin-top: 15px;">
+                            <h4 style="margin-bottom: 10px;">Download Options:</h4>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <button class="btn btn-download" onclick="downloadPDF('worksheet', 'ws-content')">📄 Download PDF</button>
+                                <button class="btn btn-download" onclick="downloadWord('worksheet', 'ws-content')">📝 Download Word</button>
+                                <button class="btn btn-download" onclick="downloadHTML('worksheet', 'ws-content')">🌐 Download HTML</button>
+                                <button class="btn btn-download" onclick="downloadText('worksheet', 'ws-content')">📥 Download Text</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXAM TAB -->
+                <div class="tab" id="exam">
+                    <h2 style="margin-bottom: 20px;">Create Exam Paper</h2>
+
+                    <div class="form-group">
+                        <label>Exam Title *</label>
+                        <input type="text" id="ex-title" placeholder="Enter title">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Topic/Subject</label>
+                        <input type="text" id="ex-topic" placeholder="Enter topic">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Reference Files</label>
+                        <input type="file" id="ex-files" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" onchange="showFiles(this, 'ex-filelist')">
+                        <div id="ex-filelist" class="file-list"></div>
+                    </div>
+
+                    <button class="btn" onclick="generateExam()">Generate Exam Paper</button>
+
+                    <div class="output" id="ex-output" style="display: none;">
+                        <h3>✅ Generated Exam Paper</h3>
+                        <div class="content-display" id="ex-content"></div>
+                        <div style="margin-top: 15px;">
+                            <h4 style="margin-bottom: 10px;">Download Options:</h4>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <button class="btn btn-download" onclick="downloadPDF('exam', 'ex-content')">📄 Download PDF</button>
+                                <button class="btn btn-download" onclick="downloadWord('exam', 'ex-content')">📝 Download Word</button>
+                                <button class="btn btn-download" onclick="downloadHTML('exam', 'ex-content')">🌐 Download HTML</button>
+                                <button class="btn btn-download" onclick="downloadText('exam', 'ex-content')">📥 Download Text</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ GLOBAL VARIABLES ============
+        let currentContent = '';
+        let currentType = 'lesson-plan';
+
+        // ============ TAB FUNCTION ============
+        function showTab(tabId, btn) {
+            // Hide all tabs
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+
+            console.log('Tab switched to:', tabId);
+        }
+
+        // ============ FILE DISPLAY ============
+        function showFiles(input, listId) {
+            const files = input.files;
+            const listDiv = document.getElementById(listId);
+
+            if (!listDiv) return;
+
+            let html = '';
+            for (let i = 0; i < files.length; i++) {
+                const size = (files[i].size / 1024).toFixed(2) + ' KB';
+                html += `<div class="file-item">📄 ${files[i].name} (${size})</div>`;
+            }
+            listDiv.innerHTML = html;
+            console.log('Files uploaded:', files);
+        }
+
+        // ============ TEST FUNCTIONS ============
+        function fillTestData() {
+            document.getElementById('lp-title').value = 'Introduction to Fractions';
+            document.getElementById('lp-topic').value = 'Mathematics - Grade 5';
+            document.getElementById('lp-duration').value = '45';
+            showToast('Test data filled!', 'success');
+        }
+
+        function testConsole() {
+            console.log('=== TEST CONSOLE ===');
+            console.log('Title:', document.getElementById('lp-title').value);
+            console.log('Topic:', document.getElementById('lp-topic').value);
+            console.log('Generate function exists:', typeof generateLessonPlan);
+            alert('Check browser console (F12) for details');
+        }
+
+        // ============ GENERATE LESSON PLAN ============
+        function generateLessonPlan() {
+            console.log('=== GENERATE LESSON PLAN CALLED ===');
+
+            const title = document.getElementById('lp-title').value;
+            const topic = document.getElementById('lp-topic').value;
+            const duration = document.getElementById('lp-duration').value;
+            const curriculum = document.getElementById('curriculum').value;
+            const grade = document.getElementById('grade').value;
+            const subject = document.getElementById('subject').value;
+            const language = document.getElementById('language').value;
+            const format = document.getElementById('lp-format').value;
+            const additionalInstructions = document.getElementById('lp-instructions').value;
+
+            console.log('Inputs:', { title, topic, duration, curriculum, grade, subject, language, format, additionalInstructions });
+
+            if (!title || !title.trim()) {
+                showToast('Please enter a lesson title', 'error');
+                return;
+            }
+
+            const btn = event.target;
+            btn.disabled = true;
+            btn.textContent = '⏳ Generating...';
+
+            setTimeout(() => {
+                console.log('Generating content...');
+
+                let content = '';
+
+                // Generate content based on selected format
+                switch(format) {
+                    case 'detailed':
+                        content = generateDetailedLessonPlan(title, topic, duration, curriculum, grade, subject, language, additionalInstructions);
+                        break;
+                    case 'brief':
+                        content = generateBriefLessonPlan(title, topic, duration, curriculum, grade, subject, language, additionalInstructions);
+                        break;
+                    case 'interactive':
+                        content = generateInteractiveLessonPlan(title, topic, duration, curriculum, grade, subject, language, additionalInstructions);
+                        break;
+                    case 'activity-based':
+                        content = generateActivityBasedLessonPlan(title, topic, duration, curriculum, grade, subject, language, additionalInstructions);
+                        break;
+                    case '5e-model':
+                        content = generate5ELessonPlan(title, topic, duration, curriculum, grade, subject, language, additionalInstructions);
+                        break;
+                    default:
+                        content = generateStandardLessonPlan(title, topic, duration, curriculum, grade, subject, language, additionalInstructions);
+                }
+
+                currentContent = content;
+                currentType = 'lesson-plan';
+
+                // Display content
+                const outputDiv = document.getElementById('lp-content');
+                const outputSection = document.getElementById('lp-output');
+
+                console.log('Output div:', outputDiv);
+                console.log('Output section:', outputSection);
+
+                if (outputDiv) {
+                    outputDiv.textContent = content;
+                    console.log('Content set!');
+                }
+
+                if (outputSection) {
+                    outputSection.style.display = 'block';
+                    console.log('Output section displayed!');
+                    outputSection.scrollIntoView({ behavior: 'smooth' });
+                }
+
+                // Create language tabs
+                const langTabs = document.getElementById('lp-langtabs');
+                if (langTabs) {
+                    langTabs.innerHTML = `
+                        <button class="lang-tab active" onclick="switchLang('english', this)">English</button>
+                    `;
+                }
+
+                btn.disabled = false;
+                btn.textContent = 'Generate Lesson Plan';
+
+                showToast('Lesson plan generated successfully! ✅', 'success');
+            }, 1500);
+        }
+
+        // ============ LESSON PLAN FORMATS ============
+        function generateStandardLessonPlan(title, topic, duration, curriculum, grade, subject, language, additionalInstructions) {
+            const instructionSection = additionalInstructions ? `
+📌 ADDITIONAL INSTRUCTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${additionalInstructions}
+` : '';
+
+            return `
+═══════════════════════════════════════════════════
+📚 STANDARD LESSON PLAN - ${title.toUpperCase()}
+═══════════════════════════════════════════════════
+
+📋 GENERAL INFORMATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Title: ${title}
+Topic: ${topic}
+Curriculum: ${curriculum.toUpperCase()}
+Grade Level: Grade ${grade}
+Subject: ${subject}
+Duration: ${duration} minutes
+Language: ${language.toUpperCase()}
+${instructionSection}
+🎯 LEARNING OBJECTIVES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Understand the fundamental concepts of ${topic}
+• Identify key components and relationships
+• Apply knowledge to solve problems
+• Analyze and evaluate information
+
+📦 MATERIALS NEEDED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Textbook or reference materials
+• Digital presentation slides
+• Worksheets and handouts
+• Writing materials
+• Calculator (if applicable)
+
+📚 LESSON STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. ⏰ WARM-UP (5 minutes)
+   • Introduction to ${topic}
+   • Engage students with thought-provoking questions
+   • Connect previous learning to new concepts
+
+2. 📢 DIRECT INSTRUCTION (15 minutes)
+   • Present key concepts and definitions
+   • Use visual aids and examples
+
+3. 🤝 GUIDED PRACTICE (10 minutes)
+   • Work through examples together
+
+4. ✏️ INDEPENDENT PRACTICE (10 minutes)
+   • Students work individually or in pairs
+
+5. ✅ CLOSURE (5 minutes)
+   • Review key points and main concepts
+   • Check for understanding with exit ticket
+
+📊 ASSESSMENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Formative assessment during lesson
+• Participation in discussions
+• Exit ticket or quick quiz
+
+═══════════════════════════════════════════════════
+✨ Generated by EduGen Pro
+📅 Date: ${new Date().toLocaleDateString()}
+═══════════════════════════════════════════════════
+            `;
+        }
+
+        function generateDetailedLessonPlan(title, topic, duration, curriculum, grade, subject, language, additionalInstructions) {
+            const instructionSection = additionalInstructions ? `
+📌 ADDITIONAL INSTRUCTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${additionalInstructions}
+` : '';
+
+            return `
+═══════════════════════════════════════════════════
+📖 DETAILED LESSON PLAN - ${title.toUpperCase()}
+═══════════════════════════════════════════════════
+
+📋 GENERAL INFORMATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Title: ${title}
+Topic: ${topic}
+Curriculum: ${curriculum.toUpperCase()}
+Grade Level: Grade ${grade}
+Subject: ${subject}
+Duration: ${duration} minutes
+Language: ${language.toUpperCase()}
+${instructionSection}
+🎯 LEARNING OBJECTIVES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+By the end of this lesson, students will be able to:
+• Understand and explain the fundamental concepts of ${topic}
+• Identify key components, terminology, and relationships in ${topic}
+• Apply knowledge to solve real-world problems related to ${topic}
+• Analyze and evaluate information using critical thinking skills
+• Create connections between ${topic} and previously learned concepts
+
+📦 MATERIALS AND RESOURCES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Essential Materials:
+• Textbook chapter on ${topic}
+• Digital presentation slides (PowerPoint/Google Slides)
+• Student worksheets and handouts
+• Writing materials (notebook, pencils, calculators)
+• Visual aids (charts, diagrams, models if applicable)
+
+Optional Resources:
+• Multimedia resources (videos, animations, simulations)
+• Manipulatives for hands-on learning
+• Online resources and supplementary materials
+
+⏱️ TIME ALLOCATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Introduction & Hook: 5 minutes
+• Direct Instruction: 20 minutes
+• Guided Practice: 15 minutes
+• Independent Practice: 10 minutes
+• Assessment & Closure: 5 minutes
+
+📚 LESSON PROCEDURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PHASE 1: INTRODUCTION & HOOK (5 minutes)
+• Greeting and attendance check
+• Review of prerequisite knowledge related to ${topic}
+• Engaging hook activity related to ${topic}
+• Introduction of learning objectives for the lesson
+• Activation of prior knowledge through questioning
+
+PHASE 2: DIRECT INSTRUCTION (20 minutes)
+📢 Mini-Lesson (10 minutes):
+   • Clear explanation of ${topic} using simple language
+   • Use of visual representations (charts, diagrams, examples)
+   • Step-by-step presentation of key concepts
+   • Real-world connections and applications
+
+📢 Modeling (10 minutes):
+   • Think-aloud strategy demonstrated by teacher
+   • Multiple worked examples showing different approaches
+   • Visual step-by-step problem solving
+   • Addressing common misconceptions explicitly
+
+PHASE 3: GUIDED PRACTICE (15 minutes)
+🤝 Collaborative Learning (7 minutes):
+   • Think-pair-share activity
+   • Small group problem solving
+   • Peer teaching opportunities
+   • Discussion and clarification
+
+🤝 Individual Practice (8 minutes):
+   • Students work on similar problems with peer support
+   • Teacher circulates to provide assistance
+   • Immediate feedback on student work
+   • Progressive release of responsibility
+
+PHASE 4: INDEPENDENT PRACTICE (10 minutes)
+✏️ Application Activities:
+   • Individual or paired work on practice problems
+   • Application to new situations and contexts
+   • Real-world problem solving
+   • Creative expression of understanding
+
+📢 Differentiation:
+   • Scaffolded tasks for different ability levels
+   • Extension activities for advanced learners
+   • Additional support materials for struggling students
+   • Choice in demonstrating understanding
+
+PHASE 5: ASSESSMENT & CLOSURE (5 minutes)
+📊 Formative Assessment:
+   • Exit ticket or quick check for understanding
+   • Observation of student work during practice
+   • Questioning techniques to check for understanding
+   • Self-assessment reflection prompt
+
+✅ Closure Activities:
+   • Summary of key concepts learned
+   • Connection to next lesson's topic
+   • Preview of upcoming content
+   • Homework assignment and explanation
+   • Time for student questions
+
+📊 ASSESSMENT METHODS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Formative Assessment (During Lesson):
+• Question and answer sessions
+• Observation of student participation
+• Quick write/think-pair-share activities
+• Whiteboard responses
+• Exit tickets or 3-2-1 exit assessment
+
+Summative Assessment (End of Unit):
+• Quiz on ${topic} (10 questions)
+• Practical application task
+• Project-based assessment
+• Oral presentation option
+• Written reflection
+
+🎨 DIFFERENTIATION STRATEGIES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+For Students Needing Support:
+• Modified assignments with fewer steps
+• Graphic organizers and visual aids
+• Peer tutoring partnerships
+• Extended time for completion
+• Reduced language complexity
+• Hands-on learning opportunities
+
+For Advanced Learners:
+• Extension activities and challenging problems
+• Independent research opportunities
+• Leadership roles in group work
+• Peer teaching opportunities
+• Advanced vocabulary and concepts
+• Creative application tasks
+
+Learning Styles:
+• Visual: Diagrams, charts, color-coded notes
+• Auditory: Oral explanations, discussions
+• Kinesthetic: Hands-on activities, movement
+• Reading/Writing: Note-taking, worksheets
+
+📝 HOMEWORK ASSIGNMENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Core Assignment:
+• Complete worksheet problems 1-15 on ${topic}
+• Read section X.Y in textbook (pages XX-YY)
+• Write summary of key concepts (3-5 sentences)
+• Practice problems using the learned method
+
+Optional Extension:
+• Research real-world applications of ${topic}
+• Create 3 original problems similar to examples
+• Find examples of ${topic} in daily life
+• Teach a family member about the concept
+
+📌 TEACHER REFLECTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Pre-Lesson Reflections:
+• Are materials prepared and accessible?
+• Is the technology ready if needed?
+• Are student groups pre-arranged?
+• Is the seating arrangement appropriate?
+
+Post-Lesson Reflections:
+• Did students meet learning objectives?
+• Which activities were most effective?
+• What misconceptions emerged?
+• How can I improve this lesson?
+• What adjustments are needed for next class?
+
+═══════════════════════════════════════════════════
+✨ Generated by EduGen Pro
+📅 Date: ${new Date().toLocaleDateString()}
+═══════════════════════════════════════════════════
+            `;
+        }
+
+        function generateBriefLessonPlan(title, topic, duration, curriculum, grade, subject, language, additionalInstructions) {
+            const instructionSection = additionalInstructions ? `
+📌 ADDITIONAL INSTRUCTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${additionalInstructions}
+` : '';
+
+            return `
+═══════════════════════════════════════════════════
+📋 BRIEF LESSON PLAN - ${title.toUpperCase()}
+═══════════════════════════════════════════════════
+
+INFO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Title: ${title}
+Topic: ${topic}
+Curriculum: ${curriculum.toUpperCase()}
+Grade: Grade ${grade}
+Subject: ${subject}
+Duration: ${duration} minutes
+Language: ${language.toUpperCase()}
+${instructionSection}
+OBJECTIVES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Understand ${topic}
+• Apply knowledge
+• Assess understanding
+
+SCHEDULE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Introduction (5 min): Hook, objectives
+2. Instruction (20 min): Teach ${topic}, examples
+3. Practice (15 min): Guided + independent
+4. Closure (5 min): Review, exit ticket
+
+MATERIALS
+• Textbook
+• Worksheets
+
+═══════════════════════════════════════════════════
+            `;
+        }
+
+        function generateInteractiveLessonPlan(title, topic, duration, curriculum, grade, subject, language, additionalInstructions) {
+            const instructionSection = additionalInstructions ? `
+📌 ADDITIONAL INSTRUCTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${additionalInstructions}
+` : '';
+
+            return `
+═══════════════════════════════════════════════════
+🎓 INTERACTIVE LESSON PLAN - ${title.toUpperCase()}
+═══════════════════════════════════════════════════
+
+📋 GENERAL INFORMATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Title: ${title}
+Topic: ${topic}
+Curriculum: ${curriculum.toUpperCase()}
+Grade: Grade ${grade}
+Subject: ${subject}
+Duration: ${duration} minutes
+Language: ${language.toUpperCase()}
+${instructionSection}
+🎯 LEARNING OBJECTIVES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Engage with ${topic} through interactive activities
+• Collaborate with peers to explore concepts
+• Apply knowledge through hands-on activities
+• Demonstrate understanding through interactive tasks
+
+🎓 INTERACTIVE ELEMENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+INTERACTIVE HOOK (5 minutes)
+🎮 Activity: "What Do You Know About ${topic}?" (Digital Poll)
+   • Students use devices to answer poll questions
+   • Real-time results displayed for class discussion
+   • Engagement and curiosity building
+   • Formative assessment of prior knowledge
+
+COLLABORATIVE LEARNING (20 minutes)
+🤝 Think-Pair-Share on ${topic}:
+   • Individual thinking time (2 minutes)
+   • Pair discussion and explanation (3 minutes)
+   • Share with whole class (5 minutes)
+   • Recording ideas on interactive board
+
+📊 Digital Whiteboard Activity:
+   • Students add ideas to shared online board
+   • Visual representation of collective understanding
+   • Categorization and connection activities
+   • Interactive voting on best ideas
+
+HANDS-ON EXPLORATION (15 minutes)
+🎯 Station Rotation Activities:
+   Station 1: Manipulatives - Hands-on ${topic} exploration
+   Station 2: Technology - Interactive simulations or games
+   Station 3: Collaboration - Group problem solving
+   Station 4: Creation - Building models or diagrams
+   • Students rotate through stations (4 minutes each)
+
+INTERACTIVE PRACTICE (10 minutes)
+✏️ Gamified Practice:
+   • Digital quiz or game on ${topic}
+   • Immediate feedback and score display
+   • Competitive or collaborative modes
+   • Progress tracking for monitoring understanding
+
+ASSESSMENT & REFLECTION (5 minutes)
+📊 Interactive Assessment:
+   • Digital exit survey or poll
+   • Self-rating of understanding (1-5 scale)
+   • One-minute reflection video or audio recording
+   • Peer feedback exchange
+
+📱 TECHNOLOGY INTEGRATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Digital Tools:
+• Interactive whiteboard (SmartBoard/Google Jamboard)
+• Quiz apps (Kahoot/Quizizz for formative assessment)
+• Collaborative documents (Google Docs/Padlet)
+• Educational games or simulations on ${topic}
+• Screen recording for student demonstrations
+• Digital portfolio creation
+
+🎨 ENGAGEMENT STRATEGIES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Movement breaks between activities
+• Choice boards for demonstrating understanding
+• Gamification elements for motivation
+• Peer teaching opportunities
+• Real-world connections through multimedia
+• Personalized learning pathways
+
+═══════════════════════════════════════════════════
+✨ Generated by EduGen Pro
+📅 Date: ${new Date().toLocaleDateString()}
+═══════════════════════════════════════════════════
+            `;
+        }
+
+        function generateActivityBasedLessonPlan(title, topic, duration, curriculum, grade, subject, language, additionalInstructions) {
+            const instructionSection = additionalInstructions ? `
+📌 ADDITIONAL INSTRUCTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${additionalInstructions}
+` : '';
+
+            return `
+═══════════════════════════════════════════════════
+🎯 ACTIVITY-BASED LESSON PLAN - ${title.toUpperCase()}
+═══════════════════════════════════════════════════
+
+📋 GENERAL INFORMATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Title: ${title}
+Topic: ${topic}
+Curriculum: ${curriculum.toUpperCase()}
+Grade: Grade ${grade}
+Subject: ${subject}
+Duration: ${duration} minutes
+Language: ${language.toUpperCase()}
+${instructionSection}
+🎯 LEARNING OBJECTIVES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Explore ${topic} through hands-on activities
+• Apply concepts through meaningful tasks
+• Collaborate with peers to deepen understanding
+• Reflect on learning through activities
+
+🎯 ACTIVITY SEQUENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ACTIVITY 1: DISCOVERY (10 minutes)
+🔍 Exploration Task:
+   • Students explore materials related to ${topic}
+   • Guided discovery questions provided
+   • Small group investigation (3-4 students)
+   • Recording observations and questions
+   • Sharing discoveries with class
+
+Outcome:
+   • Students develop initial understanding through discovery
+   • Activation of prior knowledge
+   • Engagement and curiosity building
+
+ACTIVITY 2: DIRECT INSTRUCTION WITH DEMONSTRATION (15 minutes)
+📢 Mini-Lesson:
+   • Brief explanation of key concepts (5 minutes)
+   • Teacher demonstration of process (5 minutes)
+   • Student volunteer demonstrations (5 minutes)
+   • Connection to activity findings
+
+Outcome:
+   • Clarification of discoveries from Activity 1
+   • Formal introduction of concepts
+   • Visual demonstration of procedures
+
+ACTIVITY 3: COLLABORATIVE PRACTICE (15 minutes)
+🤝 Group Activity:
+   • Structured group task on ${topic}
+   • Assigned roles within groups (recorder, presenter, materials manager)
+   • Problem-solving activity with real connection to ${topic}
+   • Teacher circulates to guide and support
+
+Outcome:
+   • Collaborative application of knowledge
+   • Peer teaching and learning
+   • Communication and teamwork skills
+   • Practice with teacher guidance
+
+ACTIVITY 4: INDIVIDUAL APPLICATION (10 minutes)
+✏️ Independent Task:
+   • Individual project or creative task on ${topic}
+   • Multiple modalities (written, visual, oral)
+   • Choice in demonstrating understanding
+   • Self-paced completion
+
+Outcome:
+   • Individual demonstration of understanding
+   • Personal expression and creativity
+   • Assessment of independent application
+   • Preparation for homework
+
+ACTIVITY 5: REFLECTION & CLOSURE (5 minutes)
+📊 Reflection Activity:
+   • 3-2-1 exit strategy (3 things learned, 2 questions, 1 connection)
+   • Self-assessment using thumbs up/down scale
+   • Peer sharing of work
+   • Preview of next activity
+
+Outcome:
+   • Metacognitive reflection on learning
+   • Formative assessment check
+   • Consolidation of key concepts
+   • Smooth transition to next lesson
+
+📦 MATERIALS NEEDED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Activity 1: Discovery materials (samples, measurement tools, magnifying glasses)
+Activity 2: Demonstration materials (visual aids, props, models)
+Activity 3: Group materials (manipulatives, chart paper, markers)
+Activity 4: Individual materials (project supplies, reference materials)
+Activity 5: Reflection materials (exit tickets, reflection journals)
+
+🎨 ASSESSMENT ACTIVITIES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Formative (During Activities):
+• Observation of participation and engagement
+• Exit tickets after each activity
+• Peer and self-assessment rubrics
+• Teacher questioning and discussion monitoring
+
+Summative (End of Lesson):
+• Completed project or task from Activity 4
+• Demonstration of understanding through chosen modality
+• Reflection journal entry
+• Oral presentation option
+
+═══════════════════════════════════════════════════
+✨ Generated by EduGen Pro
+📅 Date: ${new Date().toLocaleDateString()}
+═══════════════════════════════════════════════════
+            `;
+        }
+
+        function generate5ELessonPlan(title, topic, duration, curriculum, grade, subject, language, additionalInstructions) {
+            const instructionSection = additionalInstructions ? `
+📌 ADDITIONAL INSTRUCTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${additionalInstructions}
+` : '';
+
+            return `
+═══════════════════════════════════════════════════
+🎓 5E MODEL LESSON PLAN - ${title.toUpperCase()}
+═══════════════════════════════════════════════════
+
+📋 GENERAL INFORMATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Title: ${title}
+Topic: ${topic}
+Curriculum: ${curriculum.toUpperCase()}
+Grade: Grade ${grade}
+Subject: ${subject}
+Duration: ${duration} minutes
+Language: ${language.toUpperCase()}
+${instructionSection}
+🎯 LEARNING OBJECTIVES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Students will be able to understand and apply concepts of ${topic} through the 5E model.
+
+🎓 THE 5E MODEL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PHASE 1: ENGAGE (5-7 minutes)
+🎯 Purpose: Access prior knowledge, generate curiosity, focus attention
+Activities (Choose one or combine):
+   • Thought-provoking question related to ${topic}
+   • Short demonstration or video clip
+   • Quick activity or game introducing ${topic}
+   • Real-world problem scenario
+   • KWL chart activity (What do you Know, Want to know, Learned)
+
+Teacher Actions:
+   • Hook students' interest and attention
+   • Activate prior knowledge about ${topic}
+   • Pose question or problem to investigate
+   • Create need-to-know atmosphere
+
+Student Actions:
+   • Think about and respond to opening question
+   • Share prior knowledge
+   • Participate in initial activity
+   • Express curiosity and wonderings
+
+Expected Outcomes:
+   • Students are engaged and interested
+   • Prior knowledge activated
+   • Curiosity about ${topic} generated
+   • Mental set prepared for learning
+
+PHASE 2: EXPLORE (10-15 minutes)
+🔍 Purpose: Provide common experiences, raise questions, build understanding of current concepts
+Activities:
+   • Hands-on investigation of ${topic}
+   • Small group exploration tasks
+   • Data collection or observation activities
+   • Problem-solving challenges
+   • Digital simulations or virtual experiments
+
+Teacher Actions:
+   • Provide materials and clear instructions
+   • Circulate, observe, and ask probing questions
+   • Encourage student-to-student interaction
+   • Facilitate discussion without providing answers
+   • Record student observations and questions
+
+Student Actions:
+   • Work collaboratively to explore ${topic}
+   • Conduct investigations or experiments
+   • Collect and organize data or information
+   • Test ideas and hypotheses
+   • Ask questions and make observations
+
+Expected Outcomes:
+   • Students construct initial understanding
+   • New questions emerge from exploration
+   • Data collected or observations made
+   • Collaborative learning occurs
+
+PHASE 3: EXPLAIN (10-15 minutes)
+📢 Purpose: Develop common vocabulary and concepts, connect to previous experiences
+Activities:
+   • Students explain their understanding of ${topic}
+   • Teacher provides definitions and explanations
+   • Visual representations and models used
+   • Connections to real-world examples
+   • Address misconceptions that emerged
+
+Teacher Actions:
+   • Facilitate student sharing of findings
+   • Provide formal explanation of ${topic}
+   • Introduce key vocabulary and terminology
+   • Use visual aids, diagrams, models
+   • Clarify misconceptions
+   • Connect to previous learning and real world
+
+Student Actions:
+   • Share findings and explanations
+   • Listen and ask questions
+   • Take notes on key concepts
+   • Compare ideas with formal explanation
+   • Reflect on initial understanding
+
+Expected Outcomes:
+   • Clear understanding of ${topic} concepts
+   • Scientific/mathematical vocabulary developed
+   • Misconceptions clarified
+   • Conceptual framework built
+
+PHASE 4: ELABORATE (10-15 minutes)
+🎯 Purpose: Extend understanding, apply to new situations, develop deeper understanding
+Activities:
+   • Application problems related to ${topic}
+   • New situations or contexts for using concepts
+   • Design challenges or projects
+   • Real-world problem solving
+   • Creative applications or demonstrations
+
+Teacher Actions:
+   • Provide challenging application tasks
+   • Circulate and support application
+   • Encourage multiple solution methods
+   • Facilitate student discussion
+   • Prompt for deeper thinking and connections
+
+Student Actions:
+   • Apply understanding to new problems
+   • Work in groups or independently
+   • Create representations or models
+   • Explain reasoning and solutions
+   • Teach others or present findings
+
+Expected Outcomes:
+   • Deeper conceptual understanding
+   • Knowledge transfer to new contexts
+   • Problem-solving skills developed
+   • Confidence in applying ${topic} concepts
+
+PHASE 5: EVALUATE (5-7 minutes)
+📊 Purpose: Assess student understanding, gauge progress toward learning objectives
+Activities (Choose or combine):
+   • Formative assessment (exit ticket, quiz)
+   • Student self-assessment
+   • Peer assessment
+   • Observation of performance
+   • Review of completed work
+
+Teacher Actions:
+   • Design assessment aligned with objectives
+   • Provide clear success criteria
+   • Collect and analyze assessment data
+   • Provide feedback to students
+   • Identify areas for reteaching
+
+Student Actions:
+   • Complete assessment task
+   • Self-evaluate understanding
+   • Provide peer feedback
+   • Reflect on learning
+   • Identify areas needing more practice
+
+Expected Outcomes:
+   • Understanding assessed and documented
+   • Feedback provided to guide learning
+   • Data used to inform future instruction
+   • Students aware of progress
+
+📋 ASSESSMENT TOOLS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Formative Assessments:
+   • Exit tickets (3-2-1 format)
+   • Quick write or drawing task
+   • Thumbs up/down or fist-to-five check
+   • Digital poll or quiz
+   • Observation checklist
+
+Summative Assessments:
+   • End-of-unit quiz or test
+   • Project or presentation rubric
+   • Performance task
+   • Portfolio entry
+   • Written reflection
+
+📊 DIFFERENTIATION IN 5E MODEL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Engage:
+   • Multiple hooks for different interests
+   • Visual vs. auditory vs. kinesthetic hooks
+
+Explore:
+   • Tiered exploration tasks
+   • Choice of materials or methods
+
+Explain:
+   • Multiple representation methods
+   • Scaffolded note-taking guides
+   • Different language levels
+
+Elaborate:
+   • Tiered application problems
+   • Multiple product options
+   • Flexible grouping
+
+Evaluate:
+   • Multiple assessment options
+   • Self-assessment rubrics
+   • Choice in demonstration methods
+
+📝 HOMEWORK & EXTENSION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Reinforcement Activity:
+   • Practice problems applying today's ${topic} concepts
+   • Real-world application challenge
+   • Teaching someone else the concept
+   • Preparation for next day's Engage phase
+
+═══════════════════════════════════════════════════
+✨ Generated by EduGen Pro
+📅 Date: ${new Date().toLocaleDateString()}
+═══════════════════════════════════════════════════
+            `;
+        }
+
+            const btn = event.target;
+            btn.disabled = true;
+            btn.textContent = '⏳ Generating...';
+
+            setTimeout(() => {
+                console.log('Generating content...');
+
+                const content = `
+═════════════════════════════════════════════════════
+📚 LESSON PLAN - ${title.toUpperCase()}
+═════════════════════════════════════════════════════
+
+📋 GENERAL INFORMATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Title: ${title}
+Topic: ${topic}
+Curriculum: ${curriculum.toUpperCase()}
+Grade Level: Grade ${grade}
+Subject: ${subject}
+Duration: ${duration} minutes
+Language: ${language.toUpperCase()}
+
+🎯 LEARNING OBJECTIVES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Understand the fundamental concepts of ${topic}
+• Identify key components and relationships
+• Apply knowledge to solve problems
+• Analyze and evaluate information
+
+📦 MATERIALS NEEDED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Textbook or reference materials
+• Digital presentation slides
+• Worksheets and handouts
+• Writing materials
+• Calculator (if applicable)
+
+📚 LESSON STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. ⏰ WARM-UP (5 minutes)
+   • Introduction to ${topic}
+   • Engage students with thought-provoking questions
+   • Connect previous learning to new concepts
+   • Review prerequisite knowledge
+
+2. 📢 DIRECT INSTRUCTION (15 minutes)
+   • Present key concepts and definitions
+   • Use visual aids and examples
+   • Explain the importance of ${topic} in ${subject}
+   • Demonstrate problem-solving strategies
+
+3. 🤝 GUIDED PRACTICE (10 minutes)
+   • Work through examples together as a class
+   • Address common misconceptions
+   • Encourage questions and discussions
+   • Provide real-world applications
+
+4. ✏️ INDEPENDENT PRACTICE (10 minutes)
+   • Students work individually or in pairs
+   • Complete practice problems or activities
+   • Apply learned concepts to new situations
+   • Teacher circulates to provide support
+
+5. ✅ CLOSURE (5 minutes)
+   • Review key points and main concepts
+   • Check for understanding with exit ticket
+   • Preview next lesson
+   • Assign homework if needed
+
+📊 ASSESSMENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Formative assessment during lesson
+• Participation in discussions
+• Completion of practice activities
+• Exit ticket or quick quiz
+
+🎨 DIFFERENTIATION STRATEGIES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Provide additional support for struggling students
+• Extension activities for advanced learners
+• Visual aids and hands-on materials
+• Flexible grouping strategies
+• Multiple modes of representation
+
+📝 HOMEWORK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Review concepts covered in class
+• Complete assigned practice problems (5-10 problems)
+• Read next section in textbook
+• Prepare for next day's lesson
+
+📌 TEACHER NOTES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Adjust timing as needed based on student understanding
+• Be flexible with student responses
+• Encourage active participation
+• Document observations for future reference
+• Use formative assessment throughout lesson
+
+═════════════════════════════════════════════════════
+✨ Generated by EduGen Pro
+📅 Date: ${new Date().toLocaleDateString()}
+═════════════════════════════════════════════════════
+                `;
+
+                currentContent = content;
+                currentType = 'lesson-plan';
+
+                // Display content
+                const outputDiv = document.getElementById('lp-content');
+                const outputSection = document.getElementById('lp-output');
+
+                console.log('Output div:', outputDiv);
+                console.log('Output section:', outputSection);
+
+                if (outputDiv) {
+                    outputDiv.textContent = content;
+                    console.log('Content set!');
+                }
+
+                if (outputSection) {
+                    outputSection.style.display = 'block';
+                    console.log('Output section displayed!');
+                    outputSection.scrollIntoView({ behavior: 'smooth' });
+                }
+
+                // Create language tabs
+                const langTabs = document.getElementById('lp-langtabs');
+                if (langTabs) {
+                    langTabs.innerHTML = `
+                        <button class="lang-tab active" onclick="switchLang('english', this)">English</button>
+                    `;
+                }
+
+                btn.disabled = false;
+                btn.textContent = 'Generate Lesson Plan';
+
+                showToast('Lesson plan generated successfully! ✅', 'success');
+            }, 1500);
+        }
+
+        // ============ GENERATE TEACHING ============
+        function generateTeaching() {
+            const title = document.getElementById('tc-title').value;
+            const topic = document.getElementById('tc-topic').value;
+
+            if (!title || !title.trim()) {
+                showToast('Please enter a title', 'error');
+                return;
+            }
+
+            const content = `
+TEACHING CONTENT - ${title.toUpperCase()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Topic: ${topic}
+
+SLIDE 1: Title
+• ${title}
+• ${topic}
+
+SLIDE 2: Learning Objectives
+• Understand ${topic}
+• Apply knowledge to problems
+
+SLIDE 3: Introduction
+• What is ${topic}?
+• Why is it important?
+
+SLIDE 4: Key Concepts
+• Definition and explanation
+• Examples and illustrations
+
+SLIDE 5: Practice Activity
+• Group work
+• Individual practice
+
+SLIDE 6: Assessment
+• Quick quiz
+• Discussion questions
+
+Generated by EduGen Pro
+            `;
+
+            document.getElementById('tc-content').textContent = content;
+            document.getElementById('tc-output').style.display = 'block';
+            showToast('Teaching content generated!', 'success');
+        }
+
+        // ============ GENERATE WORKSHEET ============
+        function generateWorksheet() {
+            const title = document.getElementById('ws-title').value;
+            const topic = document.getElementById('ws-topic').value;
+
+            if (!title || !title.trim()) {
+                showToast('Please enter a title', 'error');
+                return;
+            }
+
+            const content = `
+WORKSHEET - ${title.toUpperCase()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Name: _________________
+Date: _________________
+Topic: ${topic}
+
+SECTION A: MULTIPLE CHOICE
+1. What is ${topic}?
+   a) Option A
+   b) Option B
+   c) Option C
+   d) Option D
+
+2. Which statement is true about ${topic}?
+   a) [Statement A]
+   b) [Statement B]
+
+SECTION B: TRUE/FALSE
+1. ${topic} is important in this subject.        [True/False]
+2. [Statement about ${topic}]                      [True/False]
+
+SECTION C: FILL IN THE BLANKS
+1. The main concept of ${topic} is _________________.
+2. ${topic} is used for _________________.
+
+SECTION D: SHORT ANSWER
+1. Explain ${topic} in your own words.
+   _____________________________________________________________
+   _____________________________________________________________
+
+Generated by EduGen Pro
+            `;
+
+            document.getElementById('ws-content').textContent = content;
+            document.getElementById('ws-output').style.display = 'block';
+            showToast('Worksheet generated!', 'success');
+        }
+
+        // ============ GENERATE EXAM ============
+        function generateExam() {
+            const title = document.getElementById('ex-title').value;
+            const topic = document.getElementById('ex-topic').value;
+
+            if (!title || !title.trim()) {
+                showToast('Please enter a title', 'error');
+                return;
+            }
+
+            const content = `
+EXAM PAPER - ${title.toUpperCase()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+School: _________________
+Name: _________________
+Topic: ${topic}
+
+SECTION A: MULTIPLE CHOICE (20 marks)
+1. What is ${topic}?
+   a) Option A
+   b) Option B
+   c) Option C
+   d) Option D
+
+2. Which best describes ${topic}?
+   a) Description A
+   b) Description B
+
+SECTION B: SHORT ANSWER (30 marks)
+1. Define ${topic}.
+   _____________________________________________________________
+
+2. Explain why ${topic} is important.
+   _____________________________________________________________
+
+SECTION C: LONG ANSWER (50 marks)
+1. Describe ${topic} in detail including:
+   - Definition
+   - Key components
+   - Examples
+   - Applications
+
+   [Write answer here]
+
+Generated by EduGen Pro
+            `;
+
+            document.getElementById('ex-content').textContent = content;
+            document.getElementById('ex-output').style.display = 'block';
+            showToast('Exam paper generated!', 'success');
+        }
+
+        // ============ LANGUAGE SWITCH ============
+        function switchLang(lang, btn) {
+            document.querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // ============ DOWNLOAD PDF ============
+        function downloadPDF(type, contentId) {
+            const content = document.getElementById(contentId).textContent;
+
+            if (!content) {
+                showToast('No content to download', 'error');
+                return;
+            }
+
+            // Create a temporary div for PDF generation
+            const element = document.createElement('div');
+            element.style.padding = '40px';
+            element.style.fontFamily = 'Arial, sans-serif';
+            element.style.fontSize = '14px';
+            element.style.lineHeight = '1.6';
+            element.style.whiteSpace = 'pre-wrap';
+            element.textContent = content;
+
+            document.body.appendChild(element);
+
+            const opt = {
+                margin: 10,
+                filename: `${type}-${Date.now()}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                document.body.removeChild(element);
+                showToast('PDF downloaded! 📄', 'success');
+            }).catch(err => {
+                console.error('PDF Error:', err);
+                document.body.removeChild(element);
+                // Fallback: Use browser print
+                printContent(type);
+            });
+        }
+
+        // ============ DOWNLOAD WORD ============
+        function downloadWord(type, contentId) {
+            const content = document.getElementById(contentId).textContent;
+
+            if (!content) {
+                showToast('No content to download', 'error');
+                return;
+            }
+
+            // Create HTML that Word can open
+            const htmlContent = `
+<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
+<head>
+<meta charset="utf-8">
+<title>${type}</title>
+<style>
+body { font-family: Arial, sans-serif; font-size: 12pt; line-height: 1.5; }
+pre { white-space: pre-wrap; font-family: Courier New, monospace; }
+</style>
+</head>
+<body>
+<pre>${content}</pre>
+</body>
+</html>
+            `;
+
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${type}-${Date.now()}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('Word document downloaded! 📝', 'success');
+        }
+
+        // ============ DOWNLOAD HTML ============
+        function downloadHTML(type, contentId) {
+            const content = document.getElementById(contentId).textContent;
+
+            if (!content) {
+                showToast('No content to download', 'error');
+                return;
+            }
+
+            const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${type}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            line-height: 1.6;
+            background: white;
+        }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <pre>${escapeHtml(content)}</pre>
+</body>
+</html>`;
+
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${type}-${Date.now()}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('HTML file downloaded! 🌐', 'success');
+        }
+
+        // ============ DOWNLOAD TEXT ============
+        function downloadText(type, contentId) {
+            const content = document.getElementById(contentId).textContent;
+
+            if (!content) {
+                showToast('No content to download', 'error');
+                return;
+            }
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${type}-${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('Text file downloaded! 📥', 'success');
+        }
+
+        // ============ COPY ============
+        function copyContent(contentId) {
+            const content = document.getElementById(contentId).textContent;
+
+            if (!content) {
+                showToast('No content to copy', 'error');
+                return;
+            }
+
+            navigator.clipboard.writeText(content).then(() => {
+                showToast('Content copied to clipboard! 📋', 'success');
+            }).catch(() => {
+                showToast('Failed to copy', 'error');
+            });
+        }
+
+        // ============ ESCAPE HTML ============
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ============ PRINT (Fallback for PDF) ============
+        function printContent(type) {
+            const content = document.getElementById(contentId).textContent;
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>${type}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 40px; line-height: 1.6; }
+                        pre { white-space: pre-wrap; font-family: Courier New, monospace; }
+                    </style>
+                </head>
+                <body>
+                    <pre>${escapeHtml(content)}</pre>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // ============ TOAST ============
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        console.log('=== PAGE LOADED ===');
+        console.log('Functions available:', {
+            showTab: typeof showTab,
+            generateLessonPlan: typeof generateLessonPlan,
+            downloadContent: typeof downloadContent
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduGen Pro - Working Version</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 20px 20px 0 0;
+        }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; }
+
+        .main { display: flex; min-height: 700px; }
+        .sidebar {
+            width: 280px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-right: 1px solid #ddd;
+        }
+        .content { flex: 1; padding: 30px; background: #fafafa; }
+
+        .nav-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: white;
+            text-align: left;
+            font-size: 14px;
+        }
+        .nav-btn:hover { background: #e0e7ff; }
+        .nav-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 13px;
+            color: #555;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        input[type="file"] {
+            padding: 15px;
+            border: 2px dashed #ddd;
+            background: #f8f9fa;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 100%;
+            margin-top: 15px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.4);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-download {
+            background: #6c757d;
+            width: auto;
+            margin-right: 10px;
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+        .btn-download:hover {
+            background: #5a6268;
+        }
+
+        .tab { display: none; }
+        .tab.active { display: block; }
+
+        .output {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            animation: fadeIn 0.5s;
+            border-left: 5px solid #28a745;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .content-display {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            margin: 15px 0;
+        }
+
+        .file-list {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 6px;
+        }
+        .file-item {
+            padding: 8px;
+            background: white;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 10000;
+            animation: slideIn 0.3s;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        .toast.success { background: #28a745; }
+        .toast.error { background: #dc3545; }
+        .toast.info { background: #17a2b8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 EduGen Pro</h1>
+        </header>
+
+        <div class="main">
+            <div class="sidebar">
+                <button class="nav-btn active" onclick="showTab('lesson-plan', this)">📝 Lesson Plan</button>
+                <button class="nav-btn" onclick="showTab('teaching', this)">🎓 Teaching</button>
+                <button class="nav-btn" onclick="showTab('worksheet', this)">📄 Worksheet</button>
+                <button class="nav-btn" onclick="showTab('exam', this)">📋 Exam</button>
+
+                <hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">
+
+                <div class="form-group">
+                    <label>Curriculum</label>
+                    <select id="curriculum">
+                        <option value="cbse">CBSE (India)</option>
+                        <option value="thai">Thai National</option>
+                        <option value="myanmar">Myanmar National</option>
+                        <option value="ib">IB (International)</option>
+                        <option value="cambridge">Cambridge</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Grade Level</label>
+                    <select id="grade">
+                        <option value="1">Grade 1</option>
+                        <option value="5">Grade 5</option>
+                        <option value="10">Grade 10</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Subject</label>
+                    <select id="subject">
+                        <option value="mathematics">Mathematics</option>
+                        <option value="science">Science</option>
+                        <option value="english">English</option>
+                        <option value="history">History</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Language</label>
+                    <select id="language">
+                        <option value="english">English</option>
+                        <option value="thai">Thai</option>
+                        <option value="myanmar">Myanmar</option>
+                        <option value="spanish">Spanish</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="content">
+                <!-- LESSON PLAN TAB -->
+                <div class="tab active" id="lesson-plan">
+                    <h2 style="margin-bottom: 20px;">Create Lesson Plan</h2>
+
+                    <div class="form-group">
+                        <label>Lesson Title *</label>
+                        <input type="text" id="lp-title" placeholder="Enter lesson title">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Topic/Chapter</label>
+                        <input type="text" id="lp-topic" placeholder="Enter topic">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Duration (minutes)</label>
+                        <input type="number" id="lp-duration" value="45">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Lesson Plan Format</label>
+                        <select id="lp-format">
+                            <option value="standard">📝 Standard Format</option>
+                            <option value="detailed">📖 Detailed Format</option>
+                            <option value="brief">📋 Brief Format</option>
+                            <option value="interactive">🎓 Interactive Format</option>
+                            <option value="activity-based">🎯 Activity-Based Format</option>
+                            <option value="5e-model">🎓 5E Model</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Additional Instructions (Optional)</label>
+                        <textarea id="lp-instructions" rows="4" placeholder="Enter any specific requirements or instructions..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Reference Files</label>
+                        <input type="file" id="lp-files" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" onchange="showFiles(this, 'lp-filelist')">
+                        <div id="lp-filelist" class="file-list"></div>
+                    </div>
+
+                    <button class="btn" id="lp-generate" onclick="generateLessonPlan()">Generate Lesson Plan</button>
+
+                    <!-- OUTPUT SECTION -->
+                    <div class="output" id="lp-output" style="display: none;">
+                        <h3 style="margin-bottom: 15px; color: #28a745;">✅ Generated Lesson Plan</h3>
+                        <div class="content-display" id="lp-content"></div>
+                        <div style="margin-top: 20px;">
+                            <h4 style="margin-bottom: 10px;">Download Options:</h4>
+                            <button class="btn btn-download" onclick="downloadPDF()">📄 PDF</button>
+                            <button class="btn btn-download" onclick="downloadWord()">📝 Word</button>
+                            <button class="btn btn-download" onclick="downloadHTML()">🌐 HTML</button>
+                            <button class="btn btn-download" onclick="downloadText()">📥 Text</button>
+                            <button class="btn btn-download" onclick="copyContent()">📋 Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TEACHING TAB -->
+                <div class="tab" id="teaching">
+                    <h2 style="margin-bottom: 20px;">Create Teaching Content</h2>
+
+                    <div class="form-group">
+                        <label>Content Title *</label>
+                        <input type="text" id="tc-title" placeholder="Enter title">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Topic/Theme</label>
+                        <input type="text" id="tc-topic" placeholder="Enter topic">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Reference Files</label>
+                        <input type="file" id="tc-files" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" onchange="showFiles(this, 'tc-filelist')">
+                        <div id="tc-filelist" class="file-list"></div>
+                    </div>
+
+                    <button class="btn" id="tc-generate" onclick="generateTeaching()">Generate Teaching Content</button>
+
+                    <div class="output" id="tc-output" style="display: none;">
+                        <h3 style="margin-bottom: 15px; color: #28a745;">✅ Generated Teaching Content</h3>
+                        <div class="content-display" id="tc-content"></div>
+                        <div style="margin-top: 20px;">
+                            <h4 style="margin-bottom: 10px;">Download Options:</h4>
+                            <button class="btn btn-download" onclick="downloadPDF()">📄 PDF</button>
+                            <button class="btn btn-download" onclick="downloadWord()">📝 Word</button>
+                            <button class="btn btn-download" onclick="downloadHTML()">🌐 HTML</button>
+                            <button class="btn btn-download" onclick="downloadText()">📥 Text</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WORKSHEET TAB -->
+                <div class="tab" id="worksheet">
+                    <h2 style="margin-bottom: 20px;">Create Worksheet</h2>
+
+                    <div class="form-group">
+                        <label>Worksheet Title *</label>
+                        <input type="text" id="ws-title" placeholder="Enter title">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Topic</label>
+                        <input type="text" id="ws-topic" placeholder="Enter topic">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Reference Files</label>
+                        <input type="file" id="ws-files" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" onchange="showFiles(this, 'ws-filelist')">
+                        <div id="ws-filelist" class="file-list"></div>
+                    </div>
+
+                    <button class="btn" id="ws-generate" onclick="generateWorksheet()">Generate Worksheet</button>
+
+                    <div class="output" id="ws-output" style="display: none;">
+                        <h3 style="margin-bottom: 15px; color: #28a745;">✅ Generated Worksheet</h3>
+                        <div class="content-display" id="ws-content"></div>
+                        <div style="margin-top: 20px;">
+                            <h4 style="margin-bottom: 10px;">Download Options:</h4>
+                            <button class="btn btn-download" onclick="downloadPDF()">📄 PDF</button>
+                            <button class="btn btn-download" onclick="downloadWord()">📝 Word</button>
+                            <button class="btn btn-download" onclick="downloadHTML()">🌐 HTML</button>
+                            <button class="btn btn-download" onclick="downloadText()">📥 Text</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXAM TAB -->
+                <div class="tab" id="exam">
+                    <h2 style="margin-bottom: 20px;">Create Exam Paper</h2>
+
+                    <div class="form-group">
+                        <label>Exam Title *</label>
+                        <input type="text" id="ex-title" placeholder="Enter title">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Topic/Subject</label>
+                        <input type="text" id="ex-topic" placeholder="Enter topic">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Reference Files</label>
+                        <input type="file" id="ex-files" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" onchange="showFiles(this, 'ex-filelist')">
+                        <div id="ex-filelist" class="file-list"></div>
+                    </div>
+
+                    <button class="btn" id="ex-generate" onclick="generateExam()">Generate Exam Paper</button>
+
+                    <div class="output" id="ex-output" style="display: none;">
+                        <h3 style="margin-bottom: 15px; color: #28a745;">✅ Generated Exam Paper</h3>
+                        <div class="content-display" id="ex-content"></div>
+                        <div style="margin-top: 20px;">
+                            <h4 style="margin-bottom: 10px;">Download Options:</h4>
+                            <button class="btn btn-download" onclick="downloadPDF()">📄 PDF</button>
+                            <button class="btn btn-download" onclick="downloadWord()">📝 Word</button>
+                            <button class="btn btn-download" onclick="downloadHTML()">🌐 HTML</button>
+                            <button class="btn btn-download" onclick="downloadText()">📥 Text</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let generatedContent = '';
+        let generatedType = '';
+
+        function showTab(tabId, btn) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+            console.log('Tab switched to:', tabId);
+        }
+
+        function showFiles(input, listId) {
+            const files = input.files;
+            const listDiv = document.getElementById(listId);
+            let html = '';
+            for (let i = 0; i < files.length; i++) {
+                const size = (files[i].size / 1024).toFixed(2) + ' KB';
+                html += `<div class="file-item">📄 ${files[i].name} (${size})</div>`;
+            }
+            listDiv.innerHTML = html;
+            console.log('Files uploaded:', files);
+        }
+
+        function generateLessonPlan() {
+            console.log('=== GENERATE LESSON PLAN ===');
+
+            const title = document.getElementById('lp-title').value;
+            const topic = document.getElementById('lp-topic').value;
+            const duration = document.getElementById('lp-duration').value;
+            const format = document.getElementById('lp-format').value;
+            const instructions = document.getElementById('lp-instructions').value;
+            const curriculum = document.getElementById('curriculum').value;
+            const grade = document.getElementById('grade').value;
+            const subject = document.getElementById('subject').value;
+            const language = document.getElementById('language').value;
+
+            console.log('Inputs:', { title, topic, format, instructions });
+
+            if (!title || !title.trim()) {
+                alert('Please enter a lesson title');
+                return;
+            }
+
+            const btn = document.getElementById('lp-generate');
+            btn.disabled = true;
+            btn.textContent = '⏳ Generating...';
+
+            setTimeout(() => {
+                const instructionSection = instructions ? `
+📌 ADDITIONAL INSTRUCTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${instructions}
+` : '';
+
+                let content = '';
+
+                switch(format) {
+                    case 'detailed':
+                        content = `
+═══════════════════════════════════════════════════
+📖 DETAILED LESSON PLAN - ${title.toUpperCase()}
+═══════════════════════════════════════════════════
+
+📋 GENERAL INFORMATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Title: ${title}
+Topic: ${topic}
+Curriculum: ${curriculum.toUpperCase()}
+Grade: Grade ${grade}
+Subject: ${subject}
+Duration: ${duration} minutes
+Language: ${language.toUpperCase()}
+${instructionSection}
+🎯 LEARNING OBJECTIVES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Understand fundamental concepts of ${topic}
+• Identify key components and relationships
+• Apply knowledge to solve problems
+• Analyze and evaluate information
+
+📚 LESSON STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. WARM-UP (5 minutes)
+   • Introduction to ${topic}
+   • Engage students with questions
+   • Review prerequisite knowledge
+
+2. DIRECT INSTRUCTION (20 minutes)
+   • Present key concepts
+   • Use visual aids
+   • Explain importance
+
+3. GUIDED PRACTICE (10 minutes)
+   • Work through examples together
+   • Address misconceptions
+
+4. INDEPENDENT PRACTICE (10 minutes)
+   • Students work individually
+   • Apply learned concepts
+
+5. CLOSURE (5 minutes)
+   • Review key points
+   • Check understanding
+   • Preview next lesson
+
+═══════════════════════════════════════════════════
+✨ Generated by EduGen Pro
+═══════════════════════════════════════════════════
+                        `;
+                        break;
+                    case 'brief':
+                        content = `
+═══════════════════════════════════════════════════
+📋 BRIEF LESSON PLAN - ${title.toUpperCase()}
+═══════════════════════════════════════════════════
+
+INFO
+Title: ${title}
+Topic: ${topic}
+Curriculum: ${curriculum}
+Grade: Grade ${grade}
+Subject: ${subject}
+Duration: ${duration} min
+Language: ${language.toUpperCase()}
+${instructionSection}
+OBJECTIVES
+• Understand ${topic}
+• Apply knowledge
+• Assess understanding
+
+SCHEDULE
+1. Introduction (5 min): Hook, objectives
+2. Instruction (20 min): Teach ${topic}, examples
+3. Practice (15 min): Guided + independent
+4. Closure (5 min): Review, exit ticket
+
+MATERIALS
+• Textbook
+• Worksheets
+
+═════════════════════════════════════════════════════
+                        `;
+                        break;
+                    case 'interactive':
+                        content = `
+═══════════════════════════════════════════════════
+🎓 INTERACTIVE LESSON PLAN - ${title.toUpperCase()}
+═════════════════════════════════════════════════════
+
+INFO
+Title: ${title}
+Topic: ${topic}
+Curriculum: ${curriculum}
+Grade: Grade ${grade}
+Subject: ${subject}
+Duration: ${duration} minutes
+Language: ${language.toUpperCase()}
+${instructionSection}
+INTERACTIVE ELEMENTS
+🎮 Hook Activity: Digital poll, discussion starter
+🤝 Collaborative Learning: Think-pair-share, group work
+📊 Digital Whiteboard: Shared brainstorming
+🎮 Practice Game: Interactive quiz, immediate feedback
+✏️ Individual Tasks: Self-paced activities
+📊 Formative Assessment: Digital exit survey
+
+═════════════════════════════════════════════════════
+                        `;
+                        break;
+                    case 'activity-based':
+                        content = `
+═════════════════════════════════════════════════════
+🎯 ACTIVITY-BASED LESSON PLAN - ${title.toUpperCase()}
+═════════════════════════════════════════════════════
+
+INFO
+Title: ${title}
+Topic: ${topic}
+Curriculum: ${curriculum}
+Grade: Grade ${grade}
+Subject: ${subject}
+Duration: ${duration} minutes
+Language: ${language.toUpperCase()}
+${instructionSection}
+ACTIVITIES
+🔍 Activity 1 (10 min): Discovery task
+📝 Activity 2 (15 min): Teacher demonstration
+🤝 Activity 3 (15 min): Group collaboration
+✏️ Activity 4 (10 min): Individual application
+📊 Activity 5 (5 min): Reflection, closure
+
+═══════════════════════════════════════════════════════
+                        `;
+                        break;
+                    case '5e-model':
+                        content = `
+═════════════════════════════════════════════════════
+🎓 5E MODEL LESSON PLAN - ${title.toUpperCase()}
+═════════════════════════════════════════════════════
+
+INFO
+Title: ${title}
+Topic: ${topic}
+Curriculum: ${curriculum}
+Grade: Grade ${grade}
+Subject: ${subject}
+Duration: ${duration} minutes
+Language: ${language.toUpperCase()}
+${instructionSection}
+
+🎯 ENGAGE (7 minutes)
+Purpose: Access prior knowledge, generate curiosity
+• Thought-provoking question about ${topic}
+• Short demonstration or video clip
+• KWL chart activity
+
+🔍 EXPLORE (15 minutes)
+Purpose: Provide common experiences, raise questions
+• Hands-on investigation of ${topic}
+• Small group exploration tasks
+• Data collection or observation
+
+📢 EXPLAIN (15 minutes)
+Purpose: Develop common vocabulary, concepts
+• Students explain understanding of ${topic}
+• Teacher provides formal explanation
+• Visual representations and models
+• Connection to real-world examples
+
+🎯 ELABORATE (15 minutes)
+Purpose: Extend understanding, apply to new situations
+• Application problems related to ${topic}
+• New situations or contexts
+• Real-world problem solving
+• Creative applications or demonstrations
+
+📊 EVALUATE (8 minutes)
+Purpose: Assess understanding, gauge progress
+• Formative assessment (exit ticket)
+• Student self-assessment
+• Peer assessment
+• Observation of performance
+
+═══════════════════════════════════════════════════════
+                        `;
+                        break;
+                    default:
+                        content = `
+═════════════════════════════════════════════════════
+📝 STANDARD LESSON PLAN - ${title.toUpperCase()}
+═════════════════════════════════════════════════════
+
+INFO
+Title: ${title}
+Topic: ${topic}
+Curriculum: ${curriculum}
+Grade: Grade ${grade}
+Subject: ${subject}
+Duration: ${duration} minutes
+Language: ${language.toUpperCase()}
+${instructionSection}
+
+OBJECTIVES
+• Understand ${topic}
+• Apply knowledge
+• Assess understanding
+
+SCHEDULE
+1. Introduction (5 min): Hook, objectives
+2. Instruction (20 min): Teach ${topic}, examples
+3. Practice (15 min): Guided + independent
+4. Closure (5 min): Review, exit ticket
+
+MATERIALS
+• Textbook
+• Worksheets
+
+═══════════════════════════════════════════════════════
+                        `;
+                }
+
+                console.log('Generated content length:', content.length);
+                generatedContent = content;
+                generatedType = 'lesson-plan';
+
+                const contentDiv = document.getElementById('lp-content');
+                const outputSection = document.getElementById('lp-output');
+
+                console.log('Content div found:', !!contentDiv);
+                console.log('Output section found:', !!outputSection);
+
+                if (contentDiv) {
+                    console.log('Setting content...');
+                    contentDiv.textContent = content;
+                    console.log('Content set successfully!');
+                } else {
+                    console.error('Content div NOT found!');
+                }
+
+                if (outputSection) {
+                    outputSection.style.display = 'block';
+                    outputSection.scrollIntoView({ behavior: 'smooth' });
+                    console.log('Output section displayed!');
+                }
+
+                btn.disabled = false;
+                btn.textContent = 'Generate Lesson Plan';
+
+                alert('✅ Lesson plan generated! Scroll down to see it.');
+            }, 1000);
+        }
+
+        function generateTeaching() {
+            const title = document.getElementById('tc-title').value;
+            const topic = document.getElementById('tc-topic').value;
+            const files = document.getElementById('tc-files').files;
+
+            if (!title || !title.trim()) {
+                alert('Please enter a title');
+                return;
+            }
+
+            console.log('Files uploaded for teaching:', files.length);
+
+            const content = `
+TEACHING CONTENT - ${title.toUpperCase()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Topic: ${topic}
+${files.length > 0 ? `Files: ${files.length} uploaded` : ''}
+
+🎓 INTERACTIVE ELEMENTS
+• Digital presentations
+• Interactive quizzes
+• Group activities
+• Hands-on exercises
+
+Generated by EduGen Pro
+            `;
+
+            document.getElementById('tc-content').textContent = content;
+            document.getElementById('tc-output').style.display = 'block';
+            generatedContent = content;
+            generatedType = 'teaching';
+            alert('✅ Teaching content generated!');
+        }
+
+        function generateWorksheet() {
+            const title = document.getElementById('ws-title').value;
+            const topic = document.getElementById('ws-topic').value;
+            const files = document.getElementById('ws-files').files;
+
+            if (!title || !title.trim()) {
+                alert('Please enter a title');
+                return;
+            }
+
+            console.log('Files uploaded for worksheet:', files.length);
+
+            const content = `
+WORKSHEET - ${title.toUpperCase()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Topic: ${topic}
+${files.length > 0 ? `Files: ${files.length} uploaded` : ''}
+
+SECTION A: MULTIPLE CHOICE
+1. Question?
+   a) A
+   b) B
+   c) C
+   d) D
+
+SECTION B: FILL IN THE BLANKS
+1. The answer is _____________
+
+Generated by EduGen Pro
+            `;
+
+            document.getElementById('ws-content').textContent = content;
+            document.getElementById('ws-output').style.display = 'block';
+            generatedContent = content;
+            generatedType = 'worksheet';
+            alert('✅ Worksheet generated!');
+        }
+
+        function generateExam() {
+            const title = document.getElementById('ex-title').value;
+            const topic = document.getElementById('ex-topic').value;
+            const files = document.getElementById('ex-files').files;
+
+            if (!title || !title.trim()) {
+                alert('Please enter a title');
+                return;
+            }
+
+            console.log('Files uploaded for exam:', files.length);
+
+            const content = `
+EXAM PAPER - ${title.toUpperCase()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Topic: ${topic}
+${files.length > 0 ? `Files: ${files.length} uploaded` : ''}
+
+SECTION A: MULTIPLE CHOICE (20 marks)
+1. Question?
+   a) A
+   b) B
+   c) C
+   d) D
+
+Generated by EduGen Pro
+            `;
+
+            document.getElementById('ex-content').textContent = content;
+            document.getElementById('ex-output').style.display = 'block';
+            generatedContent = content;
+            generatedType = 'exam';
+            alert('✅ Exam paper generated!');
+        }
+
+            const content = `
+TEACHING CONTENT - ${title.toUpperCase()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎓 INTERACTIVE ELEMENTS
+• Digital presentations
+• Interactive quizzes
+• Group activities
+• Hands-on exercises
+• Formative assessments
+
+Generated by EduGen Pro
+            `;
+
+            document.getElementById('tc-content').textContent = content;
+            document.getElementById('tc-output').style.display = 'block';
+            generatedContent = content;
+            generatedType = 'teaching';
+            alert('✅ Teaching content generated!');
+        }
+
+        function generateWorksheet() {
+            const title = document.getElementById('ws-title').value;
+            if (!title || !title.trim()) {
+                alert('Please enter a title');
+                return;
+            }
+
+            const content = `
+WORKSHEET - ${title.toUpperCase()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Name: _________________
+Topic: _________________
+
+SECTION A: MULTIPLE CHOICE
+1. Question?
+   a) A
+   b) B
+   c) C
+   d) D
+
+SECTION B: FILL IN THE BLANKS
+1. The answer is _____________
+
+Generated by EduGen Pro
+            `;
+
+            document.getElementById('ws-content').textContent = content;
+            document.getElementById('ws-output').style.display = 'block';
+            generatedContent = content;
+            generatedType = 'worksheet';
+            alert('✅ Worksheet generated!');
+        }
+
+        function generateExam() {
+            const title = document.getElementById('ex-title').value;
+            if (!title || !title.trim()) {
+                alert('Please enter a title');
+                return;
+            }
+
+            const content = `
+EXAM PAPER - ${title.toUpperCase()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SECTION A: MULTIPLE CHOICE (20 marks)
+1. Question?
+   a) A
+   b) B
+   c) C
+   d) D
+
+SECTION B: SHORT ANSWER (30 marks)
+1. Define the topic.
+   ______________________________________
+
+Generated by EduGen Pro
+            `;
+
+            document.getElementById('ex-content').textContent = content;
+            document.getElementById('ex-output').style.display = 'block';
+            generatedContent = content;
+            generatedType = 'exam';
+            alert('✅ Exam paper generated!');
+        }
+
+        function downloadPDF() {
+            if (!generatedContent) {
+                alert('No content to download. Please generate content first.');
+                return;
+            }
+
+            const element = document.createElement('div');
+            element.style.padding = '40px';
+            element.style.fontFamily = 'Arial, sans-serif';
+            element.style.fontSize = '14px';
+            element.style.whiteSpace = 'pre-wrap';
+            element.textContent = generatedContent;
+
+            document.body.appendChild(element);
+
+            html2pdf().set({ margin: 10 }).from(element).save().then(() => {
+                document.body.removeChild(element);
+                alert('📄 PDF downloaded!');
+            }).catch(err => {
+                document.body.removeChild(element);
+                alert('Using browser print for PDF...');
+                window.print();
+            });
+        }
+
+        function downloadWord() {
+            if (!generatedContent) {
+                alert('No content to download. Please generate content first.');
+                return;
+            }
+
+            const htmlContent = `
+<html xmlns:o='urn:schemas-microsoft-com:office:office'>
+<head>
+<meta charset="utf-8">
+<title>${generatedType}</title>
+<style>
+body { font-family: Arial, sans-serif; font-size: 12pt; line-height: 1.5; }
+pre { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<pre>${generatedContent}</pre>
+</body>
+</html>`;
+
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${generatedType}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            alert('📝 Word document downloaded!');
+        }
+
+        function downloadHTML() {
+            if (!generatedContent) {
+                alert('No content to download. Please generate content first.');
+                return;
+            }
+
+            const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>${generatedType}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            line-height: 1.6;
+            background: white;
+        }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <pre>${generatedContent}</pre>
+</body>
+</html>`;
+
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${generatedType}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            alert('🌐 HTML file downloaded!');
+        }
+
+        function downloadText() {
+            if (!generatedContent) {
+                alert('No content to download. Please generate content first.');
+                return;
+            }
+
+            const blob = new Blob([generatedContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${generatedType}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            alert('📥 Text file downloaded!');
+        }
+
+        function copyContent() {
+            if (!generatedContent) {
+                alert('No content to copy. Please generate content first.');
+                return;
+            }
+
+            navigator.clipboard.writeText(generatedContent).then(() => {
+                alert('📋 Content copied to clipboard!');
+            }).catch(() => {
+                alert('Failed to copy. Please try again.');
+            });
+        }
+
+        console.log('Page loaded successfully!');
+    </script>
+</body>
+</html>

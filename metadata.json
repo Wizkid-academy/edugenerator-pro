@@ -1,0 +1,7 @@
+{
+  "name": "EduGenerator Pro",
+  "description": "A professional AI-powered assistant for teachers to generate lesson plans, worksheets, and interactive educational websites.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

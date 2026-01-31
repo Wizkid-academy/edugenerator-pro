@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduGen Pro - Educational Content Generator</title>
+    <link rel="stylesheet" href="edugenerator.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>EduGen Pro</h1>
+            <p>Generate lesson plans, interactive teaching materials, worksheets, and exams</p>
+        </header>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="nav-tabs">
+                    <button class="tab-btn active" data-tab="lesson-plan">Lesson Plan</button>
+                    <button class="tab-btn" data-tab="teaching">Interactive Teaching</button>
+                    <button class="tab-btn" data-tab="worksheet">Worksheet</button>
+                    <button class="tab-btn" data-tab="exam">Exam Papers</button>
+                </div>
+
+                <div class="settings-panel">
+                    <h3>Settings</h3>
+                    
+                    <div class="form-group">
+                        <label>Curriculum</label>
+                        <select id="curriculum">
+                            <option value="cbse">CBSE (India)</option>
+                            <option value="icse">ICSE (India)</option>
+                            <option value="ib">IB (International Baccalaureate)</option>
+                            <option value="cambridge">Cambridge (IGCSE/A-Level)</option>
+                            <option value="common-core">Common Core (US)</option>
+                            <option value="national-curriculum">National Curriculum (UK)</option>
+                            <option value="australian">Australian Curriculum</option>
+                            <option value="thai">Thai National Curriculum</option>
+                            <option value="myanmar">Myanmar National Curriculum</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Grade/Class Level</label>
+                        <select id="grade">
+                            <option value="k">Kindergarten</option>
+                            <option value="1">Grade 1</option>
+                            <option value="2">Grade 2</option>
+                            <option value="3">Grade 3</option>
+                            <option value="4">Grade 4</option>
+                            <option value="5">Grade 5</option>
+                            <option value="6">Grade 6</option>
+                            <option value="7">Grade 7</option>
+                            <option value="8">Grade 8</option>
+                            <option value="9">Grade 9</option>
+                            <option value="10">Grade 10</option>
+                            <option value="11">Grade 11</option>
+                            <option value="12">Grade 12</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <select id="subject">
+                            <option value="mathematics">Mathematics</option>
+                            <option value="science">Science</option>
+                            <option value="english">English</option>
+                            <option value="history">History</option>
+                            <option value="geography">Geography</option>
+                            <option value="physics">Physics</option>
+                            <option value="chemistry">Chemistry</option>
+                            <option value="biology">Biology</option>
+                            <option value="computer-science">Computer Science</option>
+                            <option value="art">Art</option>
+                            <option value="music">Music</option>
+                            <option value="physical-education">Physical Education</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Primary Language</label>
+                        <select id="primaryLanguage">
+                            <option value="english">English</option>
+                            <option value="spanish">Spanish</option>
+                            <option value="french">French</option>
+                            <option value="german">German</option>
+                            <option value="chinese">Chinese (Mandarin)</option>
+                            <option value="japanese">Japanese</option>
+                            <option value="korean">Korean</option>
+                            <option value="arabic">Arabic</option>
+                            <option value="hindi">Hindi</option>
+                            <option value="portuguese">Portuguese</option>
+                            <option value="russian">Russian</option>
+                            <option value="italian">Italian</option>
+                            <option value="thai">Thai</option>
+                            <option value="myanmar">Myanmar (Burmese)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Additional Languages (Multi-language)</label>
+                        <div class="multi-select">
+                            <label><input type="checkbox" value="spanish"> Spanish</label>
+                            <label><input type="checkbox" value="french"> French</label>
+                            <label><input type="checkbox" value="german"> German</label>
+                            <label><input type="checkbox" value="chinese"> Chinese</label>
+                            <label><input type="checkbox" value="japanese"> Japanese</label>
+                            <label><input type="checkbox" value="korean"> Korean</label>
+                            <label><input type="checkbox" value="arabic"> Arabic</label>
+                            <label><input type="checkbox" value="hindi"> Hindi</label>
+                            <label><input type="checkbox" value="portuguese"> Portuguese</label>
+                            <label><input type="checkbox" value="russian"> Russian</label>
+                            <label><input type="checkbox" value="italian"> Italian</label>
+                            <label><input type="checkbox" value="thai"> Thai</label>
+                            <label><input type="checkbox" value="myanmar"> Myanmar (Burmese)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="tab-content active" id="lesson-plan">
+                    <div class="input-section">
+                        <h2>Create Lesson Plan</h2>
+                        
+                        <div class="form-group">
+                            <label>Lesson Title</label>
+                            <input type="text" id="lessonTitle" placeholder="Enter lesson title">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Topic/Chapter</label>
+                            <input type="text" id="lessonTopic" placeholder="Enter topic or chapter name">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Duration (minutes)</label>
+                            <input type="number" id="lessonDuration" value="45" min="15" max="180">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Learning Objectives</label>
+                            <textarea id="lessonObjectives" rows="3" placeholder="Enter learning objectives (one per line)"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Reference Materials (PDF, Word, Images, Screenshots)</label>
+                            <div class="file-upload" id="lessonFileUpload">
+                                <div class="upload-area">
+                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    <p>Drag & drop files here or click to upload</p>
+                                    <p class="file-types">Supported: PDF, DOCX, DOC, PNG, JPG, JPEG, GIF</p>
+                                </div>
+                                <input type="file" id="lessonFiles" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif">
+                            </div>
+                            <div class="file-list" id="lessonFileList"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Additional Instructions</label>
+                            <textarea id="lessonInstructions" rows="3" placeholder="Any specific requirements or instructions..."></textarea>
+                        </div>
+
+                        <div style="margin: 10px 0; display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button type="button" onclick="testAlert()" style="padding: 5px 10px; font-size: 12px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">Test JS</button>
+                            <button type="button" onclick="testGenerate()" style="padding: 5px 10px; font-size: 12px; background: #17a2b8; color: white; border: none; border-radius: 4px; cursor: pointer;">Test Func</button>
+                            <button type="button" onclick="if(confirm('Click OK to auto-fill title and generate?')) { document.getElementById('lessonTitle').value='Test Lesson'; window.generateContent('lesson-plan'); }" style="padding: 5px 10px; font-size: 12px; background: #fd7e14; color: white; border: none; border-radius: 4px; cursor: pointer;">Quick Test</button>
+                        </div>
+
+                        <button type="button" class="btn btn-primary" id="lessonPlanGenerateBtn" onclick="window.generateContent('lesson-plan')" style="cursor: pointer; pointer-events: auto; display: block; width: 100%;">
+                            <span class="btn-text">Generate Lesson Plan</span>
+                            <span class="btn-loader" style="display: none;">Generating...</span>
+                        </button>
+                    </div>
+
+                    <div class="output-section" id="lessonPlanOutput" style="display: none;">
+                        <h3>Generated Lesson Plan</h3>
+                        <div class="language-tabs" id="lessonPlanLangTabs"></div>
+                        <div class="generated-content" id="lessonPlanContent"></div>
+                        <div class="download-section">
+                            <button type="button" class="btn btn-secondary" onclick="downloadContent('lesson-plan', 'pdf')" style="cursor: pointer; pointer-events: auto;">
+                                Download PDF
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="downloadContent('lesson-plan', 'word')" style="cursor: pointer; pointer-events: auto;">
+                                Download Word
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="downloadContent('lesson-plan', 'all')" style="cursor: pointer; pointer-events: auto;">
+                                Download All Languages
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="teaching">
+                    <div class="input-section">
+                        <h2>Create Interactive Teaching Content</h2>
+                        
+                        <div class="form-group">
+                            <label>Content Title</label>
+                            <input type="text" id="teachingTitle" placeholder="Enter teaching content title">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Topic/Theme</label>
+                            <input type="text" id="teachingTopic" placeholder="Enter topic or theme">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Content Type</label>
+                            <select id="teachingType">
+                                <option value="presentation">Interactive Presentation</option>
+                                <option value="quiz">Interactive Quiz</option>
+                                <option value="game">Educational Game</option>
+                                <option value="simulation">Simulation/Demo</option>
+                                <option value="video-script">Video Script</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Reference Materials</label>
+                            <div class="file-upload" id="teachingFileUpload">
+                                <div class="upload-area">
+                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    <p>Drag & drop files here or click to upload</p>
+                                    <p class="file-types">Supported: PDF, DOCX, DOC, PNG, JPG, JPEG, GIF</p>
+                                </div>
+                                <input type="file" id="teachingFiles" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif">
+                            </div>
+                            <div class="file-list" id="teachingFileList"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Additional Instructions</label>
+                            <textarea id="teachingInstructions" rows="3" placeholder="Any specific requirements or instructions..."></textarea>
+                        </div>
+
+                        <button type="button" class="btn btn-primary" onclick="generateContent('teaching')" style="cursor: pointer; pointer-events: auto;">
+                            <span class="btn-text">Generate Teaching Content</span>
+                            <span class="btn-loader" style="display: none;">Generating...</span>
+                        </button>
+                    </div>
+
+                    <div class="output-section" id="teachingOutput" style="display: none;">
+                        <h3>Generated Teaching Content</h3>
+                        <div class="language-tabs" id="teachingLangTabs"></div>
+                        <div class="generated-content" id="teachingContent"></div>
+                        <div class="download-section">
+                            <button type="button" class="btn btn-secondary" onclick="downloadContent('teaching', 'html')" style="cursor: pointer; pointer-events: auto;">
+                                Download HTML
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="downloadContent('teaching', 'pdf')" style="cursor: pointer; pointer-events: auto;">
+                                Download PDF
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="downloadContent('teaching', 'all')" style="cursor: pointer; pointer-events: auto;">
+                                Download All Languages
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="worksheet">
+                    <div class="input-section">
+                        <h2>Create Worksheet</h2>
+                        
+                        <div class="form-group">
+                            <label>Worksheet Title</label>
+                            <input type="text" id="worksheetTitle" placeholder="Enter worksheet title">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Topic</label>
+                            <input type="text" id="worksheetTopic" placeholder="Enter topic">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Question Types</label>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" value="multiple-choice" checked> Multiple Choice</label>
+                                <label><input type="checkbox" value="true-false" checked> True/False</label>
+                                <label><input type="checkbox" value="fill-blanks" checked> Fill in the Blanks</label>
+                                <label><input type="checkbox" value="short-answer" checked> Short Answer</label>
+                                <label><input type="checkbox" value="essay"> Essay Questions</label>
+                                <label><input type="checkbox" value="matching"> Matching</label>
+                                <label><input type="checkbox" value="diagram"> Diagram/Labeling</label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Number of Questions</label>
+                            <input type="number" id="worksheetQuestions" value="20" min="5" max="50">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Difficulty Level</label>
+                            <select id="worksheetDifficulty">
+                                <option value="easy">Easy</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="hard">Hard</option>
+                                <option value="mixed">Mixed</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Include Answer Key</label>
+                            <input type="checkbox" id="worksheetAnswerKey" checked>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Reference Materials</label>
+                            <div class="file-upload" id="worksheetFileUpload">
+                                <div class="upload-area">
+                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    <p>Drag & drop files here or click to upload</p>
+                                    <p class="file-types">Supported: PDF, DOCX, DOC, PNG, JPG, JPEG, GIF</p>
+                                </div>
+                                <input type="file" id="worksheetFiles" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif">
+                            </div>
+                            <div class="file-list" id="worksheetFileList"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Additional Instructions</label>
+                            <textarea id="worksheetInstructions" rows="3" placeholder="Any specific requirements or instructions..."></textarea>
+                        </div>
+
+                        <button type="button" class="btn btn-primary" onclick="generateContent('worksheet')" style="cursor: pointer; pointer-events: auto;">
+                            <span class="btn-text">Generate Worksheet</span>
+                            <span class="btn-loader" style="display: none;">Generating...</span>
+                        </button>
+                    </div>
+
+                    <div class="output-section" id="worksheetOutput" style="display: none;">
+                        <h3>Generated Worksheet</h3>
+                        <div class="language-tabs" id="worksheetLangTabs"></div>
+                        <div class="generated-content" id="worksheetContent"></div>
+                        <div class="download-section">
+                            <button type="button" class="btn btn-secondary" onclick="downloadContent('worksheet', 'pdf')" style="cursor: pointer; pointer-events: auto;">
+                                Download PDF
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="downloadContent('worksheet', 'word')" style="cursor: pointer; pointer-events: auto;">
+                                Download Word
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="downloadContent('worksheet', 'all')" style="cursor: pointer; pointer-events: auto;">
+                                Download All Languages
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="exam">
+                    <div class="input-section">
+                        <h2>Create Exam Paper</h2>
+                        
+                        <div class="form-group">
+                            <label>Exam Title</label>
+                            <input type="text" id="examTitle" placeholder="Enter exam title">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Topic/Subject</label>
+                            <input type="text" id="examTopic" placeholder="Enter topic or subject">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Exam Duration (minutes)</label>
+                            <input type="number" id="examDuration" value="60" min="15" max="180">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Total Marks</label>
+                            <input type="number" id="examMarks" value="100" min="10" max="200">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Question Distribution</label>
+                            <div class="question-distribution">
+                                <div>
+                                    <label>Section A (MCQ)</label>
+                                    <input type="number" id="sectionA" value="10" min="0" max="30">
+                                </div>
+                                <div>
+                                    <label>Section B (Short Answer)</label>
+                                    <input type="number" id="sectionB" value="5" min="0" max="20">
+                                </div>
+                                <div>
+                                    <label>Section C (Long Answer)</label>
+                                    <input type="number" id="sectionC" value="3" min="0" max="10">
+                                </div>
+                                <div>
+                                    <label>Section D (Essay)</label>
+                                    <input type="number" id="sectionD" value="1" min="0" max="5">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Difficulty Level</label>
+                            <select id="examDifficulty">
+                                <option value="easy">Easy</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="hard">Hard</option>
+                                <option value="mixed">Mixed</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Include Answer Key</label>
+                            <input type="checkbox" id="examAnswerKey" checked>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Reference Materials</label>
+                            <div class="file-upload" id="examFileUpload">
+                                <div class="upload-area">
+                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    <p>Drag & drop files here or click to upload</p>
+                                    <p class="file-types">Supported: PDF, DOCX, DOC, PNG, JPG, JPEG, GIF</p>
+                                </div>
+                                <input type="file" id="examFiles" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif">
+                            </div>
+                            <div class="file-list" id="examFileList"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Additional Instructions</label>
+                            <textarea id="examInstructions" rows="3" placeholder="Any specific requirements or instructions..."></textarea>
+                        </div>
+
+                        <button type="button" class="btn btn-primary" onclick="generateContent('exam')" style="cursor: pointer; pointer-events: auto;">
+                            <span class="btn-text">Generate Exam Paper</span>
+                            <span class="btn-loader" style="display: none;">Generating...</span>
+                        </button>
+                    </div>
+
+                    <div class="output-section" id="examOutput" style="display: none;">
+                        <h3>Generated Exam Paper</h3>
+                        <div class="language-tabs" id="examLangTabs"></div>
+                        <div class="generated-content" id="examContent"></div>
+                        <div class="download-section">
+                            <button type="button" class="btn btn-secondary" onclick="downloadContent('exam', 'pdf')" style="cursor: pointer; pointer-events: auto;">
+                                Download PDF
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="downloadContent('exam', 'word')" style="cursor: pointer; pointer-events: auto;">
+                                Download Word
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="downloadContent('exam', 'all')" style="cursor: pointer; pointer-events: auto;">
+                                Download All Languages
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function testAlert() {
+            alert('JavaScript is working! Functions are accessible.');
+        }
+    </script>
+    <script src="edugenerator.js"></script>
+</body>
+</html>
